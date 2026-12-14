@@ -11,7 +11,7 @@
 //   node sporelink.mjs start            start the gateway on http://127.0.0.1:8377
 //   node sporelink.mjs help             every command
 //
-// MIT License. Source: the Sporelink website (Gateway page).
+// MIT License. Source: https://github.com/usesporelink/gateway
 
 import http from 'node:http';
 import { spawn } from 'node:child_process';

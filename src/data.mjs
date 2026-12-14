@@ -2,6 +2,10 @@
 export const BRAND = 'Sporelink';
 export const X_HANDLE = 'usesporelink';
 export const X_URL = `https://x.com/${X_HANDLE}`;
+// the code on GitHub: the website, the gateway, and the profile page
+export const GH_URL = 'https://github.com/usesporelink';
+export const GH_SITE = `${GH_URL}/Sporelink`;
+export const GH_GATEWAY = `${GH_URL}/gateway`;
 // The public copy of the site, for canonical links, link previews and the sitemap.
 export const SITE_URL = 'https://usesporelink.com/';
 // Pages kept out of search engines and the sitemap.
@@ -26,7 +30,7 @@ export const NAV = [
 export const FOOTER = [
   { title: 'Product', links: [['Sporelink Gateway', 'gateway.html'], ['Desktop app', 'desktop.html'], ['Integrations', 'integrations.html'], ['For coding', 'coding.html'], ['For agents', 'agents.html'], ['Live prices', 'prices.html']] },
   { title: 'Network', links: [['Live network', 'network.html'], ['Launch an agent', 'launch.html'], ['Publish an agent', 'publish.html'], ['Groves', 'grove.html'], ['Spore Points', 'points.html'], ['SporeStats', 'stats.html'], ['Privacy', 'privacy.html']] },
-  { title: 'Resources', links: [['Get started', 'get-started.html'], ['Docs', 'docs/index.html'], ['Blog', 'blog.html'], ['Ecosystem', 'ecosystem.html'], ['Brand', 'brand.html'], ['X @usesporelink', 'https://x.com/usesporelink', true]] },
+  { title: 'Resources', links: [['Get started', 'get-started.html'], ['Docs', 'docs/index.html'], ['Blog', 'blog.html'], ['Ecosystem', 'ecosystem.html'], ['Brand', 'brand.html'], ['X @usesporelink', 'https://x.com/usesporelink', true], ['GitHub', 'https://github.com/usesporelink', true]] },
   { title: 'Legal', links: [['Terms of Service', 'terms.html'], ['Privacy Policy', 'privacy-policy.html']] },
 ];
 

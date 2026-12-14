@@ -1,5 +1,5 @@
 // Product pages: the Sporelink Gateway (a real program you download), the desktop app, coding and agents.
-import { INTEGRATIONS, BRAND, PORT } from '../data.mjs';
+import { INTEGRATIONS, BRAND, PORT, GH_GATEWAY } from '../data.mjs';
 import { MARKET, PROVIDERS } from '../real.mjs';
 import { I, u, btn, faq, cta, phero, sec, head, cardx, priceStrip, checks, terminal, code, mascotImg, toolBadge, esc } from '../ui.mjs';
 import { readFileSync } from 'node:fs';
@@ -9,8 +9,8 @@ const VERSION = JSON.parse(readFileSync(new URL('../../cli/package.json', import
 const LINES = CLI.split('\n').length;
 const KB = Math.round(Buffer.byteLength(CLI) / 1024);
 
-const dlBtns = (ghost = true) => `<button class="btn btn-fill" type="button" data-dl-cli>Download the gateway ${I.dl}</button>${ghost ? `<a class="btn btn-ghost" href="${u('assets/cli/sporelink.mjs')}" target="_blank" rel="noopener">Read the source</a>` : ''}`;
-const dlNote = `<p class="fine" data-dl-note>Version ${VERSION} · one file, ${LINES} lines, ${KB} KB · MIT licence · needs Node.js 18 or newer. The download is a zip with the program, package.json, README and LICENSE.</p>`;
+const dlBtns = (ghost = true) => `<button class="btn btn-fill" type="button" data-dl-cli>Download the gateway ${I.dl}</button>${ghost ? `<a class="btn btn-ghost" href="${GH_GATEWAY}" target="_blank" rel="noopener">${I.gh} Source on GitHub</a>` : ''}`;
+const dlNote = `<p class="fine" data-dl-note>Version ${VERSION} · one file, ${LINES} lines, ${KB} KB · MIT licence · needs Node.js 18 or newer. The download is a zip with the program, package.json, README and LICENSE. The source, tests and issues are on <a href="${GH_GATEWAY}" target="_blank" rel="noopener">GitHub</a>.</p>`;
 
 const toolCards = (slugs) => `<div class="grid3" style="margin-top:40px">${slugs.map((s) => { const it = INTEGRATIONS.find((x) => x.slug === s); return cardx({ t: it.name, p: it.desc, href: `integrations/${s}.html`, go: 'Setup guide', ic: toolBadge(s, 26) }); }).join('')}</div>`;
 
@@ -84,7 +84,7 @@ ${priceBlockReal()}
 
 ${faq([
   ['Is it really free?', 'Yes. The program is MIT licensed and costs nothing. Your requests are paid from your own OpenRouter credit, at the price the provider charges; Sporelink adds nothing and never sees your bill.'],
-  ['Does Sporelink see my prompts or my key?', 'No. The gateway talks to OpenRouter only. There is no Sporelink server involved, no telemetry and no update check. Read the source: it is one file.'],
+  ['Does Sporelink see my prompts or my key?', 'No. The gateway talks to OpenRouter only. There is no Sporelink server involved, no telemetry and no update check. Read the source: it is one file, on GitHub at github.com/usesporelink/gateway.'],
   ['Can my team share one gateway?', `Yes: start it with --host 0.0.0.0 on a machine they can reach and give each person a key with a budget. Every request is billed to the OpenRouter key on that machine, so only do this on a network you trust.`],
   ['Which model names do I use?', 'OpenRouter model IDs, like anthropic/claude-sonnet-5.5 or deepseek/deepseek-v4.1-flash. sporelink models lists them with live prices, and so does the prices page.'],
   ['What happens when a budget runs out?', 'Requests with that key get HTTP 402 with a clear message until midnight UTC. Other keys keep working.'],

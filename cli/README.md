@@ -4,7 +4,7 @@ Your own AI router. One local endpoint, OpenAI- and Anthropic-compatible, for ev
 Requests go to OpenRouter with **your own OpenRouter key**, routed by the rule you pick. Each agent or tool
 gets its own local key with its own daily budget, and every request is logged on your machine.
 
-Needs Node.js 18 or newer. No dependencies.
+Needs Node.js 18 or newer. No dependencies. Source, tests and issues: https://github.com/usesporelink/gateway
 
 ## Install
 

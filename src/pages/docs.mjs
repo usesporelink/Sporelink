@@ -1,4 +1,5 @@
-import { I, u, esc, code } from '../ui.mjs';
+import { I, u, esc, code, alt } from '../ui.mjs';
+import { GH_URL, GH_SITE, GH_GATEWAY } from '../data.mjs';
 
 // Docs content: rewritten in our own words, same structure/meaning as the original docs.
 const c = (lines, label = 'Terminal') => code(lines, { label });
@@ -9,18 +10,23 @@ const L = (href, t) => `<a href="${u(href)}">${t}</a>`;
 const GROUPS = [
   ['Getting started', [
     ['index', 'Introduction', 'What Sporelink is and how the pieces fit together.', () => `
-<p>Sporelink has two halves. On this site, people build AI agents, run them on Claude and publish them to a shared network, where anyone can run them and creators earn Spore Points. On your own computer, the Sporelink Gateway is a free, open-source AI router: one endpoint for every tool you use, routed across the model market through OpenRouter with your own key.</p>
+<p>Sporelink has two halves. On this site, people build AI agents, run them ${alt('on Claude', 'through their own OpenRouter account')} and publish them to a shared network, where anyone can run them and creators earn Spore Points. On your own computer, the Sporelink Gateway is a free, open-source AI router: one endpoint for every tool you use, routed across the model market through OpenRouter with your own key.</p>
 <h2>The pieces</h2>
 ${tbl(['Piece', 'Where it runs', 'What it does'], [
-      ['<strong>Chat</strong>', 'This site, on Claude', 'Ask anything, streamed live. Nothing is saved.'],
-      ['<strong>Agent launcher</strong>', 'This site, on Claude', 'Build an agent with a job and a daily limit, run it, keep it in your account.'],
-      ['<strong>Network</strong>', 'This site', 'Publish agents, run other people’s on your own Claude, see who is online.'],
+      ['<strong>Chat</strong>', alt('This site, on Claude', 'This site, through your OpenRouter account'), 'Ask anything, streamed live. Nothing is saved.'],
+      ['<strong>Agent launcher</strong>', alt('This site, on Claude', 'This site, through your OpenRouter account'), 'Build an agent with a job and a daily limit, run it, keep it in your account.'],
+      ['<strong>Network</strong>', 'This site', alt('Publish agents, run other people’s on your own Claude, see who is online.', 'Publish agents with a wallet sign-in, run other people’s through your own OpenRouter account, see who is online.')],
       ['<strong>Spore Points and Groves</strong>', 'This site', 'A creator score with no cash value, and teams of creators.'],
       ['<strong>Gateway</strong>', 'Your computer (Node.js 18+)', 'A local OpenAI- and Anthropic-compatible endpoint with keys, budgets and routing.'],
       ['<strong>Desktop app</strong>', 'Your computer, from the Claude desktop app', 'This site in its own window, plus a control panel for the gateway.'],
     ])}
 <h2>Where to go next</h2>
-<ul><li>${L('docs/quickstart.html', 'Quickstart')}: your first request through the gateway.</li><li>${L('docs/agents.html', 'Agents')}: launch, publish and run agents on the site.</li><li>${L('docs/points.html', 'Spore Points')}: how the score is counted.</li><li>${L('docs/gateway-api.html', 'Gateway API')}: endpoints and formats.</li></ul>`],
+<ul><li>${L('docs/quickstart.html', 'Quickstart')}: your first request through the gateway.</li><li>${L('docs/agents.html', 'Agents')}: launch, publish and run agents on the site.</li><li>${L('docs/points.html', 'Spore Points')}: how the score is counted.</li><li>${L('docs/gateway-api.html', 'Gateway API')}: endpoints and formats.</li></ul>
+<h2>Source code</h2><p>Both halves are open source, on GitHub at <a href="${GH_URL}" target="_blank" rel="noopener">github.com/usesporelink</a>:</p>
+${tbl(['Repository', 'What is in it'], [
+      [`<a href="${GH_SITE}" target="_blank" rel="noopener"><strong>usesporelink/Sporelink</strong></a>`, 'This website: every page, the chat, the launcher, the network and the data refresh. GitHub Pages serves it from there.'],
+      [`<a href="${GH_GATEWAY}" target="_blank" rel="noopener"><strong>usesporelink/gateway</strong></a>`, 'The Sporelink Gateway: the program, its tests, docs and examples. MIT licence.'],
+    ])}`],
     ['quickstart', 'Quickstart', 'Install the gateway and make your first request in a few minutes.', () => `
 <p>You need Node.js 18 or newer and an OpenRouter account with a little credit. The gateway is free; requests are paid from your OpenRouter credit at the provider’s price.</p>
 <h2>1. Download and install</h2><p>Get the zip from the ${L('gateway.html', 'Gateway page')}, unzip it somewhere permanent, then:</p>${c(['$ npm install -g ~/sporelink-gateway', '$ sporelink version'])}
@@ -32,6 +38,7 @@ ${note(`Next: point your tools at it. The ${L('integrations.html', 'integrations
     ['install', 'Install', 'Install the gateway on macOS, Windows or Linux, or run it without installing.', () => `
 <h2>With npm</h2>${c(['$ unzip sporelink-gateway.zip -d ~', '$ npm install -g ~/sporelink-gateway'])}<p>npm links the command to the folder rather than copying it, so keep the folder where it is. To update, download the new zip, replace the folder and run the install again.</p>
 <h2>Without installing</h2>${c(['$ node ~/sporelink-gateway/sporelink.mjs help'])}<p>Every command works the same way; only the name changes.</p>
+<h2>From GitHub</h2><p>The same program, with its tests, lives at <a href="${GH_GATEWAY}" target="_blank" rel="noopener">github.com/usesporelink/gateway</a>. With git:</p>${c(['$ git clone https://github.com/usesporelink/gateway.git ~/sporelink-gateway', '$ npm install -g ~/sporelink-gateway', '$ cd ~/sporelink-gateway && npm test'])}<p>To update, run <code>git pull</code> in that folder. Bugs and ideas go to its <a href="${GH_GATEWAY}/issues" target="_blank" rel="noopener">issues</a>.</p>
 <h2>On Windows</h2><p>Use PowerShell: <code>Expand-Archive sporelink-gateway.zip $HOME</code>, then <code>npm install -g $HOME\\sporelink-gateway</code>.</p>
 <h2>Where things live</h2>${tbl(['File', 'What it holds'], [['<code>~/.sporelink/config.json</code>', 'Your OpenRouter key, local keys, default route (mode 600)'], ['<code>~/.sporelink/usage.jsonl</code>', 'One line per request: time, key, model, provider, tokens, cost'], ['<code>~/.sporelink/gateway.log</code>', 'Output of a gateway started with --detach'], ['<code>~/.sporelink/gateway.pid</code>', 'The running gateway’s process ID']])}
 <p>Set <code>SPORELINK_HOME</code> to keep them somewhere else. Uninstall with <code>npm uninstall -g sporelink-gateway</code> and delete the folder.</p>`],

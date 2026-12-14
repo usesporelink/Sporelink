@@ -1,6 +1,6 @@
 // Layout and shared components. Every href passed around is site-root relative
 // ("network.html", "docs/quickstart.html"); `u()` turns it into a page-relative link.
-import { BRAND, NAV, FOOTER, LABS, X_HANDLE, X_URL, SITE_URL, NOINDEX } from './data.mjs';
+import { BRAND, NAV, FOOTER, LABS, X_HANDLE, X_URL, GH_URL, SITE_URL, NOINDEX } from './data.mjs';
 import { LANES, MARKET, CH, ORG_OF, labsTop, mono, usd, ctxFmt, pick, sourceNote } from './real.mjs';
 import { labLogo, provLogo, toolLogo } from './logos.mjs';
 import { markSVG } from './art.mjs';
@@ -163,7 +163,7 @@ function navItems() {
     ? `<div class="dd"><button class="nl dd-btn" aria-expanded="false">${n.label}${I.chev}</button><div class="dd-menu">${n.menu.map((m) => `<a href="${u(m.href)}"><b>${m.label}</b><span>${m.sub}</span></a>`).join('')}</div></div>`
     : `<a class="nl" href="${u(n.href)}">${n.label}${ext(n.ext)}${n.badge ? `<span class="nbadge">${n.badge}</span>` : ''}</a>`).join('');
 }
-const socials = () => `<a class="ico" href="${X_URL}" target="_blank" rel="noopener" aria-label="${BRAND} on X (@${X_HANDLE})" title="@${X_HANDLE} on X">${I.x}</a>`;
+const socials = () => `<a class="ico" href="${X_URL}" target="_blank" rel="noopener" aria-label="${BRAND} on X (@${X_HANDLE})" title="@${X_HANDLE} on X">${I.x}</a><a class="ico" href="${GH_URL}" target="_blank" rel="noopener" aria-label="${BRAND} on GitHub" title="${BRAND} on GitHub: the website and the gateway are open source">${I.gh}</a>`;
 
 export function header() {
   return `<header class="nav" data-nav>
