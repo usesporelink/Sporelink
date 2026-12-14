@@ -4,7 +4,7 @@ name: Build
 # GitHub Pages (usesporelink.com) once Pages is turned on with "GitHub Actions" as its source.
 # On main it first fetches fresh market and chain data, and it runs again every 3 hours, so the
 # prices and Robinhood Chain figures on usesporelink.com stay current. Pull requests use the
-# snapshot committed in data/.
+# snapshot committed in data/. Each run on main also reads the network database (Supabase).
 
 on:
   push:
@@ -44,6 +44,15 @@ jobs:
             cp -r "$RUNNER_TEMP/data-snapshot/." data/
             echo "::warning::Could not refresh the data; building with the committed snapshot."
           fi
+      - name: Check the network database
+        # A read with the site's public key. Supabase pauses free projects after a week without
+        # activity; this read every 3 hours counts as activity on quiet weeks.
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          url=$(grep -o "https://[a-z0-9]*\.supabase\.co" static/js/sbnet.js | head -1)
+          key=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" static/js/sbnet.js | head -1)
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 "$url/rest/v1/docs?select=path&limit=1" -H "apikey: $key" || true)
+          if [ "$code" = "200" ]; then echo "Network database: ok"; else echo "::warning::The network database answered HTTP $code."; fi
       - run: npm run build
       - name: Check every page was built
         run: |

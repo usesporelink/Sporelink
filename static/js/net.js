@@ -1,8 +1,9 @@
 /* Sporelink network: who is online (room), published agents, runs, Spore Points, Groves,
    live figures, the gateway download, the desktop app and its gateway panel.
    Built on the helpers live.js exposes as window.SL. Everything renders a complete page
-   first and lights up when Claude's capabilities answer. Values from other people are
-   always set with textContent, never as markup. */
+   first and lights up when Claude's capabilities answer, or on usesporelink.com when the
+   network (sbnet.js, Supabase) answers. Values from other people are always set with
+   textContent, never as markup. */
 (() => {
   const SL = window.SL; if (!SL) return;
   const { $, $$, use, uid, toast, why, NEEDS_CLAUDE, today, ROOT } = SL;
@@ -19,6 +20,13 @@
   const HANDLE = /^[A-Za-z0-9_.-]{2,24}$/;
   const MAX_AGENTS = 12;
   const uerr = (m, extra) => Object.assign(new Error(m), { user: true }, extra || {});
+  // usesporelink.com: the network is Supabase, you sign in with your wallet, answers come from OpenRouter
+  const WEB = !SL.runtime && !!window.SLNET;
+  const signinLi = (text, kind) => {
+    const li = el('li', 'muted', `${text} `);
+    const b = el('button', 'link', 'Sign in with your wallet'); b.type = 'button'; b.dataset.netSignin = kind || '';
+    li.appendChild(b); return li;
+  };
 
   // ---------- who can write ----------
   let canWriteP = null;
@@ -80,7 +88,7 @@
   };
   safe('room', async () => {
     room = await use('room', 30000);
-    if (!room) { const b = $('[data-peers]'); if (b) b.textContent = NEEDS_CLAUDE; return; }
+    if (!room) { const b = $('[data-peers]'); if (b) b.textContent = WEB ? 'Live presence could not connect just now. Refresh the page to try again.' : NEEDS_CLAUDE; return; }
     room.presence({ n: myName, t: clean(pageTitle, 60), p: clean(PATH, 80) }).catch(() => {});
     room.onPeers((c) => { peers = c.peers; renderPeers(); }, () => { const b = $('[data-peers]'); if (b) b.textContent = 'Live presence is not available for this view.'; });
   });
@@ -93,7 +101,7 @@
   const changed = () => { cancelAnimationFrame(paint); paint = requestAnimationFrame(() => subs.forEach((f) => { try { f(); } catch (e) { console.warn('[sporelink net]', e); } })); };
   const watch = (db, col) => db.collection(col).onSnapshot((snap) => {
     const m = new Map(); snap.docs.forEach((d) => m.set(d.id, d.data())); NET[col] = m; NET.loaded[col] = true; changed();
-  }, (e) => { console.warn('[sporelink net]', col, e); NET.loaded[col] = true; changed(); });
+  }, (e) => { console.warn('[sporelink net]', col, e); NET.loaded[col] = true; if (WEB) $$('[data-offline]').forEach((o) => { o.hidden = false; }); changed(); });
   const needsNet = () => $('[data-net-home],[data-net-agents],[data-studio],[data-groves],[data-lb-creators],[data-pub]');
   const netReady = (async () => {
     if (!needsNet()) return null;
@@ -172,7 +180,7 @@
       $('[data-run-name2]', dlg).textContent = clean(a.name, 32);
       $('[data-run-by]', dlg).textContent = `by @${a.handle}`;
       $('[data-run-job]', dlg).textContent = clean(a.job, 600);
-      $('[data-run-cfg]', dlg).textContent = `Claude · ${TIERS[a.tier] || 'Balanced'} · ${STYLES[a.style] || 'Short brief'} · ${TONES[a.tone] || 'Plain'}`;
+      $('[data-run-cfg]', dlg).textContent = `${SL.brain ? SL.brain(TIERS[a.tier] ? a.tier : 'default', TIERS) : `Claude · ${TIERS[a.tier] || 'Balanced'}`} · ${STYLES[a.style] || 'Short brief'} · ${TONES[a.tone] || 'Plain'}`;
       outbox.hidden = true; out.textContent = ''; meta.textContent = ''; ta.value = '';
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
       setTimeout(() => ta.focus(), 50);
@@ -187,7 +195,11 @@
       const task = ta.value.trim(); if (!cur || busy || !task) return;
       outbox.hidden = false;
       const sample = await use('sample');
-      if (!sample) { out.textContent = NEEDS_CLAUDE.replace('This works', 'Running agents works'); return; }
+      if (!sample) {
+        if (WEB && window.SLAI) { out.textContent = 'Connect OpenRouter to run agents on this website. Free models cost nothing; Claude uses your OpenRouter credit.'; window.SLAI.open(); }
+        else out.textContent = NEEDS_CLAUDE.replace('This works', 'Running agents works');
+        return;
+      }
       busy = true; go.disabled = true; stop.hidden = false; out.textContent = '…'; meta.textContent = '';
       setActivity(`running ${clean(cur.name, 32)}`);
       ctrl = new AbortController(); const t0 = performance.now();
@@ -195,9 +207,10 @@
         const r = await sample(runPrompt(cur, task.slice(0, 4000)), { onText: ({ text }) => { out.textContent = text; }, signal: ctrl.signal, cache: false, modelTier: TIERS[cur.tier] ? cur.tier : 'default' });
         out.textContent = r.text + (r.truncated ? '\n\n[The answer was cut short.]' : '');
         let rec = false; try { rec = await recordRun(cur.c, cur.aid); } catch (e2) { rec = false; }
-        meta.textContent = `Your Claude · ${((performance.now() - t0) / 1000).toFixed(1)} s · ${rec === true ? `run recorded: @${cur.handle} earns a point today` : rec === 'already' ? 'already counted for today' : (await uid()) === cur.c ? 'your own agent: no point' : 'not recorded (view-only link)'}`;
+        const me = await uid();
+        meta.textContent = `${r.label || 'Your Claude'} · ${((performance.now() - t0) / 1000).toFixed(1)} s · ${rec === true ? `run recorded: @${cur.handle} earns a point today` : rec === 'already' ? 'already counted for today' : me === cur.c ? 'your own agent: no point' : WEB && !me ? 'not counted: sign in with your wallet so your runs earn creators points' : WEB ? 'not recorded just now' : 'not recorded (view-only link)'}`;
       } catch (e2) {
-        out.textContent = (e2 && e2.text ? e2.text + '\n\n' : '') + (e2 && e2.code === 'rate_limited' ? 'Claude is busy for this page right now. Wait a minute, then try again.' : e2 && e2.code === 'not_granted' ? 'This page is not allowed to use Claude. Allow it when Claude asks, then try again.' : e2 && e2.name === 'AbortError' ? 'Stopped.' : 'Claude could not answer just now. Please try again.');
+        out.textContent = (e2 && e2.text ? e2.text + '\n\n' : '') + (WEB && SL.errText ? SL.errText(e2) : e2 && e2.code === 'rate_limited' ? 'Claude is busy for this page right now. Wait a minute, then try again.' : e2 && e2.code === 'not_granted' ? 'This page is not allowed to use Claude. Allow it when Claude asks, then try again.' : e2 && e2.name === 'AbortError' ? 'Stopped.' : 'Claude could not answer just now. Please try again.');
       } finally { busy = false; go.disabled = false; stop.hidden = true; ctrl = null; setActivity(null); }
     });
     // open from a link: network.html#run=<creator>|<agent>
@@ -360,8 +373,17 @@
     const form = $('[data-profile-form]'), errEl = $('[data-profile-err]'), pubList = $('[data-my-published]'), saved = $('[data-my-saved]');
     const say = (m) => { errEl.textContent = m || ''; errEl.hidden = !m; };
     const [db, me] = await Promise.all([netReady, uid()]);
+    if (db && !me && WEB) {
+      // reading works without an account; your studio needs your wallet
+      saved.textContent = ''; saved.appendChild(signinLi('Sign in to see the agents saved to your account and publish them.'));
+      pubList.textContent = ''; pubList.appendChild(signinLi('Sign in to see what you published.'));
+      form.addEventListener('submit', (e) => { e.preventDefault(); window.SLNET.signIn(); });
+      $('[type="submit"]', form).textContent = 'Sign in with your wallet';
+      return;
+    }
     if (!db || !me) { saved.textContent = ''; saved.appendChild(el('li', 'muted', NEEDS_CLAUDE)); return; }
     if ((await canWrite()) === false) $$('input,button', form).forEach((x) => { x.disabled = true; });
+    if (WEB && SL.adoptLocal) await SL.adoptLocal().catch(() => {});
     let mine = [];
     try { const snap = await db.collection(`data/users/${me}/agents`).get(); mine = snap.docs.map((d) => ({ ...d.data(), id: d.id })); } catch (e) { mine = []; }
     let filled = false;
@@ -383,7 +405,7 @@
         li.appendChild(un); pubList.appendChild(li);
       });
       saved.textContent = '';
-      if (!mine.length) { const li = el('li', 'muted'); li.textContent = 'No saved agents in your account yet.'; saved.appendChild(li); }
+      if (!mine.length) { const li = el('li', 'muted'); li.textContent = WEB ? 'No agents in your account yet. Launch one: it is saved here while you are signed in.' : 'No saved agents in your account yet.'; saved.appendChild(li); }
       mine.sort((x, y) => (y.updated || 0) - (x.updated || 0)).forEach((a) => {
         const li = el('li'); const img = el('img'); img.src = face(a.avatar); img.alt = ''; li.appendChild(img);
         li.appendChild(el('b', '', clean(a.name, 32)));
@@ -442,6 +464,10 @@
           const j = el('button', 'btn btn-ghost btn-sm', 'Join'); j.type = 'button';
           j.addEventListener('click', async () => { j.disabled = true; try { await setGrove(g.id); toast(`You joined ${g.name}`); } catch (e) { toast(pubErr(e)); } j.disabled = false; });
           foot.appendChild(j);
+        } else if (!me && WEB) {
+          const j = el('button', 'btn btn-ghost btn-sm', 'Join'); j.type = 'button'; j.title = 'Sign in with your wallet to join';
+          j.addEventListener('click', () => window.SLNET.signIn());
+          foot.appendChild(j);
         }
         card.appendChild(foot); list.appendChild(card);
       });
@@ -451,14 +477,14 @@
       $('[data-grove-save]').textContent = mineG ? 'Save changes' : 'Start the Grove';
       del.hidden = !mineG || w === false;
       const cur = myG ? NET.groves.get(myG) : null;
-      status.textContent = cur ? `You are in ${clean(cur.name, 32)}${myG === me ? ', which you founded' : ''}.` : 'You are not in a Grove.';
+      status.textContent = cur ? `You are in ${clean(cur.name, 32)}${myG === me ? ', which you founded' : ''}.` : !me && WEB ? 'Sign in with your wallet to start or join a Grove.' : 'You are not in a Grove.';
       leave.hidden = !cur || w === false;
     };
     onNet(draw);
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); say('');
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      if (!me) { say(NEEDS_CLAUDE); return; }
+      if (!me) { if (WEB) window.SLNET.signIn(); else say(NEEDS_CLAUDE); return; }
       const btn = $('[data-grove-save]'); btn.disabled = true;
       try {
         const m = await myCreator();

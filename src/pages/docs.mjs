@@ -45,23 +45,25 @@ ${note(`Next: point your tools at it. The ${L('integrations.html', 'integrations
     ['agents', 'Agents', 'Launch an agent, run it, edit it and keep it in your account.', () => `
 <p>The ${L('launch.html', 'launcher')} builds an agent in four steps: identity (name, job, face), brain (Fast, Balanced or Deep, an answer style and a tone), limits (runs per day, answer length) and launch (a first task).</p>
 <h2>Where agents are saved</h2><p>In your private space in this page’s database, tied to your Claude account, which nobody else can open, the site owner included. If Claude cannot save there, the agent is kept in this browser and the launcher says so.</p>
+<p>On usesporelink.com, agents are kept in this browser until you sign in with your wallet (Connect wallet, then Sign in). After that they are saved in your private space in the network’s database, and agents you made in this browser before are moved there.</p>
 <h2>Limits</h2><p>An agent refuses runs past its daily limit until midnight UTC. Its last eight runs are kept with the agent.</p>
 <h2>What agents can do</h2><p>They answer from Claude’s own knowledge and what you paste into the task. They cannot browse the web, run code or reach your files.</p>`],
     ['publish', 'Publishing', 'Share an agent with the network, update it, unpublish it.', () => `
 <p>On the ${L('publish.html', 'publish page')}, set a creator handle, then publish any agent you saved. You can also publish from the launcher, under a running agent.</p>
 <h2>What is shared</h2><p>The agent’s name, job, face and settings, your handle and your bio. Never your tasks or its answers.</p>
-<h2>Who can publish</h2><p>Publishing writes to the shared network, so it needs contributor access to this page. A view-only link can still launch private agents and run published ones.</p>
+<h2>Who can publish</h2><p>Publishing writes to the shared network, so inside Claude it needs contributor access to this page; a view-only link can still launch private agents and run published ones. On usesporelink.com it needs a wallet sign-in: your wallet signs a free message (Sign-In with Ethereum), never a transaction. Reading and running agents needs no sign-in.</p>
 <h2>Updating</h2><p>Publish again after editing: the network copy is replaced. Unpublish removes it; your own copy stays. Up to twelve agents per creator.</p>`],
     ['network', 'The network', 'Online presence, the agent directory and running other people’s agents.', () => `
 <h2>Online now</h2><p>Every open Sporelink page joins a live room. Each visitor gets a random spore name for the visit, and shares only that name and the page they are on. Nothing is stored.</p>
-<h2>Running a published agent</h2><p>Press Run, give it a task, and the answer streams from your own Claude, visible only to you. If you have contributor access, a run record is saved: your account ID, the agent and the day. That is what Spore Points are counted from.</p>
+<h2>Running a published agent</h2><p>Press Run, give it a task, and the answer streams from your own Claude (on usesporelink.com, from your own OpenRouter account), visible only to you. If you have contributor access, or on usesporelink.com are signed in with your wallet, a run record is saved: your account ID, the agent and the day. That is what Spore Points are counted from.</p>
+<h2>Two networks</h2><p>Inside Claude, the network lives in the Claude page’s own database. On usesporelink.com it lives in a Supabase database, whose rules let anyone read the network and let each signed-in wallet change only its own records. The two hold separate agents and points.</p>
 <h2>Moderation</h2><p>The Sporelink team can remove any published agent, Grove or run record.</p>`],
     ['points', 'Spore Points', 'How the score is counted, exactly.', () => `
 <p>For each creator: the number of distinct (person, agent, day) combinations in which someone other than the creator ran one of their published agents.</p>
-${tbl(['Rule', 'Detail'], [['One point', 'per other person, per agent, per UTC day'], ['Not counted', 'your own runs; runs from view-only links (they cannot record)'], ['Grove score', 'the sum of its members’ points'], ['Value', 'none: not money, not a token, not transferable']])}
+${tbl(['Rule', 'Detail'], [['One point', 'per other person, per agent, per UTC day'], ['Not counted', 'your own runs; runs from view-only links, or on usesporelink.com from people not signed in (they cannot record)'], ['Grove score', 'the sum of its members’ points'], ['Value', 'none: not money, not a token, not transferable']])}
 <p>The run records are readable by anyone with the page, and the ${L('points.html', 'leaderboard')} is computed from them in your browser, so anyone can check it.</p>`],
     ['groves', 'Groves', 'Start, join and leave a Grove.', () => `
-<p>A Grove has a name, an about line and a founder. Any contributor can join one Grove at a time; founding a Grove makes you a member. Its score is the sum of its members’ Spore Points. Closing a Grove removes it from the list without touching anyone’s points or agents. ${L('grove.html', 'See the Groves')}.</p>`],
+<p>A Grove has a name, an about line and a founder. Any contributor (on usesporelink.com, anyone signed in with a wallet and a creator handle) can join one Grove at a time; founding a Grove makes you a member. Its score is the sum of its members’ Spore Points. Closing a Grove removes it from the list without touching anyone’s points or agents. ${L('grove.html', 'See the Groves')}.</p>`],
   ]],
   ['Gateway', [
     ['gateway', 'Overview', 'What the gateway does with each request.', () => `

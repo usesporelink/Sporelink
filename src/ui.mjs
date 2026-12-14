@@ -262,6 +262,7 @@ ${bare ? '' : footer()}
 ${versionsDialog()}
 <script src="${u('assets/js/site.js')}" defer></script>
 <script src="${u('assets/js/ai.js')}" defer></script>
+<script src="${u('assets/js/sbnet.js')}" defer></script>
 <script src="${u('assets/js/live.js')}" defer></script>
 <script src="${u('assets/js/net.js')}" defer></script>
 <script src="${u('assets/js/wallet.js')}" defer></script>

@@ -132,18 +132,18 @@ copyDir(path.join(ROOT, 'static'), path.join(OUT, 'assets'));
   console.log(`gateway: v${JSON.parse(fs.readFileSync(path.join(cli, 'package.json'), 'utf8')).version}, ${fs.statSync(path.join(outDir, 'sporelink.mjs')).size} bytes`);
 }
 
-// ---------- wallet sign-in (Privy), used on usesporelink.com only; see src/wallet/app.jsx ----------
-// Skipped with --no-wallet (the Claude artifact has no use for it) or when npm install has not run.
-if (!process.argv.includes('--no-wallet')) try {
+// ---------- bundles for usesporelink.com only: wallet sign-in (Privy) and the network (Supabase) ----------
+// See src/wallet/app.jsx and src/net/sb.mjs. Skipped with --no-wallet (the Claude artifact has no use
+// for them) or when npm install has not run. Each bundle gets a LICENSES.txt for the packages inside it.
+const bundle = async ({ name, entry, dir, banner, splitting }) => {
   const req = createRequire(import.meta.url);
   const esbuild = req('esbuild');
-  req.resolve('@privy-io/react-auth');
-  const out = path.join(OUT, 'assets/js/wallet');
+  const out = path.join(OUT, dir);
   const r = await esbuild.build({
-    entryPoints: { app: path.join(ROOT, 'src/wallet/app.jsx') }, outdir: out, chunkNames: 'c-[hash]',
-    bundle: true, format: 'esm', splitting: true, minify: true, target: 'es2020', platform: 'browser', jsx: 'automatic',
+    entryPoints: { [name]: path.join(ROOT, entry) }, outdir: out, chunkNames: 'c-[hash]',
+    bundle: true, format: 'esm', splitting, minify: true, target: 'es2020', platform: 'browser', jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"', global: 'globalThis' }, legalComments: 'none', logLevel: 'error', metafile: true,
-    banner: { js: '/* Sporelink wallet sign-in. Third-party licences: ./LICENSES.txt */' },
+    banner: { js: `/* ${banner}. Third-party licences: ./LICENSES.txt */` },
   });
   // One file with the name, version and licence text of every package inside the bundle.
   const pkgs = new Map();
@@ -151,21 +151,33 @@ if (!process.argv.includes('--no-wallet')) try {
     const i = f.lastIndexOf('node_modules/');
     if (i < 0) continue;
     const rest = f.slice(i + 13).split('/');
-    const dir = path.join(ROOT, f.slice(0, i + 13), ...rest.slice(0, rest[0].startsWith('@') ? 2 : 1));
-    if (pkgs.has(dir) || !fs.existsSync(path.join(dir, 'package.json'))) continue;
-    const pj = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    const lic = fs.readdirSync(dir).find((n) => /^(licen[cs]e|copying)(\.|$)/i.test(n));
-    pkgs.set(dir, [`${pj.name}@${pj.version} (${typeof pj.license === 'string' ? pj.license : 'see the licence text'})`, lic ? fs.readFileSync(path.join(dir, lic), 'utf8').trim() : `${pj.license || 'Licence'}: no licence file in the package`]);
+    const pdir = path.join(ROOT, f.slice(0, i + 13), ...rest.slice(0, rest[0].startsWith('@') ? 2 : 1));
+    if (pkgs.has(pdir) || !fs.existsSync(path.join(pdir, 'package.json'))) continue;
+    const pj = JSON.parse(fs.readFileSync(path.join(pdir, 'package.json'), 'utf8'));
+    const lic = fs.readdirSync(pdir).find((n) => /^(licen[cs]e|copying)(\.|$)/i.test(n));
+    pkgs.set(pdir, [`${pj.name}@${pj.version} (${typeof pj.license === 'string' ? pj.license : 'see the licence text'})`, lic ? fs.readFileSync(path.join(pdir, lic), 'utf8').trim() : `${pj.license || 'Licence'}: no licence file in the package`]);
   }
   const byText = new Map(); // the same licence text once, with every package that carries it
-  for (const [name, text] of pkgs.values()) byText.set(text, [...(byText.get(text) || []), name]);
+  for (const [n, text] of pkgs.values()) byText.set(text, [...(byText.get(text) || []), n]);
   const names = new Set([...pkgs.values()].map(([n]) => n));
   const blocks = [...byText].map(([text, ns]) => `${[...new Set(ns)].sort().join('\n')}\n\n${text}`).sort();
-  fs.writeFileSync(path.join(out, 'LICENSES.txt'), `Third-party software in the Sporelink wallet sign-in bundle (assets/js/wallet/): ${names.size} packages.\n\n${blocks.join('\n\n' + '-'.repeat(72) + '\n\n')}\n`);
+  fs.writeFileSync(path.join(out, 'LICENSES.txt'), `Third-party software in the ${banner} bundle (${dir}/): ${names.size} packages.\n\n${blocks.join('\n\n' + '-'.repeat(72) + '\n\n')}\n`);
   const files = Object.values(r.metafile.outputs);
-  console.log(`wallet: ${files.length} files, ${Math.round(files.reduce((a, o) => a + o.bytes, 0) / 1024)} KB, loaded only when used`);
-} catch (e) {
-  console.warn('Wallet bundle skipped:', e.message.split('\n')[0]);
+  return `${files.length} file${files.length === 1 ? '' : 's'}, ${Math.round(files.reduce((a, o) => a + o.bytes, 0) / 1024)} KB`;
+};
+if (!process.argv.includes('--no-wallet')) {
+  try {
+    createRequire(import.meta.url).resolve('@privy-io/react-auth');
+    console.log(`wallet: ${await bundle({ name: 'app', entry: 'src/wallet/app.jsx', dir: 'assets/js/wallet', banner: 'Sporelink wallet sign-in', splitting: true })}, loaded only when used`);
+  } catch (e) {
+    console.warn('Wallet bundle skipped:', e.message.split('\n')[0]);
+  }
+  try {
+    createRequire(import.meta.url).resolve('@supabase/postgrest-js');
+    console.log(`network: ${await bundle({ name: 'sb', entry: 'src/net/sb.mjs', dir: 'assets/js/net', banner: 'Sporelink network', splitting: false })}`);
+  } catch (e) {
+    console.warn('Network bundle skipped:', e.message.split('\n')[0]);
+  }
 }
 
 // ---------- pages ----------

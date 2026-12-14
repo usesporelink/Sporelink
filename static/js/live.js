@@ -1,5 +1,7 @@
 /* Sporelink live features: Claude chat, the agent launcher, update sign-ups and forms.
    They run on the artifact runtime (window.claude.use) when the page is opened in Claude.
+   On usesporelink.com the answers come from ai.js (the visitor's OpenRouter account) and the
+   network and accounts from sbnet.js (Supabase, with wallet sign-in).
    Nothing here is simulated: if a capability is missing, the page says so. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -17,8 +19,16 @@
   const runtime = typeof window.claude === 'object' && window.claude && typeof window.claude.use === 'function';
   const caps = {};
   const use = (name, ms = 20000) => {
-    // On usesporelink.com there is no Claude runtime: the chat and agents use ai.js (OpenRouter) when connected.
-    if (!runtime) return Promise.resolve(name === 'sample' && window.SLAI && window.SLAI.ready() ? window.SLAI.sample : null);
+    // On usesporelink.com there is no Claude runtime: the chat and agents use ai.js (OpenRouter) when
+    // connected, and the network uses sbnet.js (Supabase): db for everyone, user once signed in.
+    if (!runtime) {
+      if (name === 'sample') return Promise.resolve(window.SLAI && window.SLAI.ready() ? window.SLAI.sample : null);
+      const N = window.SLNET;
+      if (N && name === 'db') return N.db();
+      if (N && name === 'user') return N.user();
+      if (N && name === 'room') return N.room();
+      return Promise.resolve(null);
+    }
     if (!caps[name]) {
       caps[name] = Promise.race([Promise.resolve(window.claude.use(name)).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))])
         .then((v) => { if (!v) delete caps[name]; return v; });
@@ -32,14 +42,33 @@
   };
   const store = async () => { const [db, id] = await Promise.all([use('db'), uid()]); return db && id ? { db, id } : null; };
   const why = (e) => {
+    if (e && e.user && !runtime) return e.message; // the network on usesporelink.com explains itself
     const c = e && (e.code || e.name) ? String(e.code || e.name) : '';
     if (/permission|denied|forbidden|not_allowed|unauth|not.?found/i.test(c + ' ' + (e && e.message))) return 'Your link to this page is view-only. Saving needs contributor access: ask the person who shared it with you.';
     return `Could not save${c ? ` (${c})` : ''}. Please try again.`;
   };
-  const NEEDS_CLAUDE = 'This works inside Claude: open the page on claude.ai while signed in.';
+  const NEEDS_CLAUDE = !runtime && window.SLNET ? 'Sign in with your wallet to do this: press Connect wallet at the top, then Sign in.' : 'This works inside Claude: open the page on claude.ai while signed in.';
   const today = () => new Date().toISOString().slice(0, 10);
+  // usesporelink.com: once you sign in with your wallet, agents kept in this browser move into your account
+  const adoptLocal = async () => {
+    if (runtime) return 0;
+    const s = await store(); if (!s) return 0;
+    const all = local.get('sl-agents') || {};
+    let n = 0;
+    for (const [id, a] of Object.entries(all)) {
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !a || typeof a !== 'object') continue;
+      const ref = s.db.doc(`data/users/${s.id}/agents/${id}`);
+      try {
+        const cur = await ref.get();
+        if (!cur.exists || (cur.data().updated || 0) < (a.updated || 0)) await ref.set(a);
+        delete all[id]; n++;
+      } catch (e) { break; }
+    }
+    local.set('sl-agents', all);
+    return n;
+  };
   // shared with net.js (the live network), which loads after this file
-  window.SL = { $, $$, ROOT, use, uid, store, toast, why, local, NEEDS_CLAUDE, today, reduce };
+  window.SL = { $, $$, ROOT, use, uid, store, toast, why, local, NEEDS_CLAUDE, today, reduce, runtime, adoptLocal };
   // where answers come from: Claude in the artifact, or the visitor's OpenRouter account on usesporelink.com
   const viaOR = () => !runtime && !!window.SLAI;
   const onWeb = viaOR; // usesporelink.com, where there is no Claude runtime
@@ -199,7 +228,7 @@
       busy = true; state.textContent = 'Thinking…';
       msgs.push({ role: 'user', content: text });
       while (msgs.length > 14) msgs.splice(0, 2);
-      const sys = viaOR() ? SYS.replace("running on the visitor's own Claude", 'running on usesporelink.com through the visitor\'s own OpenRouter account (inside Claude it runs on their own Claude)') : SYS;
+      const sys = viaOR() ? SYS.replace("running on the visitor's own Claude", 'running on usesporelink.com through the visitor\'s own OpenRouter account (inside Claude it runs on their own Claude)').replace('anyone with the page open can run them with their own Claude', 'anyone can run them, on usesporelink.com through their own OpenRouter account (creators sign in with a crypto wallet to publish; the wallet only signs a free message)') : SYS;
       const input = msgs.map((m, i) => (i === 0 ? { role: 'user', content: `${sys}\n\nVisitor: ${m.content}` } : m));
       const ans = add('ansm', '…');
       ctrl = new AbortController();
@@ -250,7 +279,7 @@
       const used = usedToday(agent);
       put('used', `${used} of ${s.limit} run${s.limit === 1 ? '' : 's'}`);
       out('meter').forEach((e) => { e.style.width = `${Math.min(100, (used / s.limit) * 100)}%`; });
-      put('savedin', agent ? (agent._where === 'account' ? 'Your Claude account, private' : 'This browser only') : 'Not saved yet');
+      put('savedin', agent ? (agent._where === 'account' ? (runtime ? 'Your Claude account, private' : 'Your Sporelink account, private') : 'This browser only') : 'Not saved yet');
     };
     const status = (t) => out('status').forEach((e) => { e.lastChild.textContent = t; });
     const show = (i) => {
@@ -291,14 +320,18 @@
     const whereText = async () => {
       put('where', 'Checking…');
       await whereP;
-      put('where', where === 'account' ? 'Your Claude account, in a private space only you can open.' : viaOR() ? 'This browser only. Agents you make on usesporelink.com are kept on this device and run through your own OpenRouter account.' : 'This browser only, because Claude is not available on this page right now. Open it on claude.ai while signed in to save agents to your account.');
+      put('where', where === 'account' ? (runtime ? 'Your Claude account, in a private space only you can open.' : 'Your Sporelink account, signed in with your wallet, in a private space only you can open. Agents run through your own OpenRouter account.') : viaOR() ? (window.SLNET ? 'This browser only, until you sign in with your wallet: then your agents are kept in your Sporelink account and you can publish them. They run through your own OpenRouter account.' : 'This browser only. Agents you make on usesporelink.com are kept on this device and run through your own OpenRouter account.') : 'This browser only, because Claude is not available on this page right now. Open it on claude.ai while signed in to save agents to your account.');
     };
     const LKEY = 'sl-agents';
     const save = async (a) => {
       const s = await whereP;
       const clean = { ...a }; delete clean._where; delete clean.id;
       if (s) {
-        try { await s.db.doc(`data/users/${s.id}/agents/${a.id}`).set(clean); a._where = 'account'; return; } catch (e) { console.warn('agent save', e); put('where', 'This browser only: your link to this page is view-only, so agents cannot be saved to your Claude account.'); }
+        try {
+          await s.db.doc(`data/users/${s.id}/agents/${a.id}`).set(clean); a._where = 'account';
+          const all = local.get(LKEY) || {}; if (all[a.id]) { delete all[a.id]; local.set(LKEY, all); } // now kept in the account
+          return;
+        } catch (e) { console.warn('agent save', e); put('where', runtime ? 'This browser only: your link to this page is view-only, so agents cannot be saved to your Claude account.' : `This browser only: ${why(e)}`); }
       }
       const all = local.get(LKEY) || {}; all[a.id] = clean;
       if (!local.set(LKEY, all)) throw new Error('nowhere');
@@ -310,6 +343,7 @@
     };
     const loadAll = async () => {
       const s = await whereP;
+      if (s && !runtime) await adoptLocal().catch(() => {});
       const found = {};
       Object.entries(local.get(LKEY) || {}).forEach(([id, a]) => { found[id] = { ...a, id, _where: 'browser' }; });
       if (s) {
@@ -359,7 +393,7 @@
     };
     const pubState = async () => {
       pubAs = null; pubSay(''); pubForm.hidden = true; pubDraw();
-      pub.hidden = viaOR(); // publishing needs the shared network, which runs inside Claude
+      pub.hidden = !runtime && !window.SLNET; // publishing needs the shared network
       const net = window.SL.net; if (!net || !agent) return;
       const id = agent.id;
       try { const h = await net.state(id); if (agent && agent.id === id) { pubAs = h; pubDraw(); } } catch (e) { /* not readable here */ }
@@ -367,6 +401,13 @@
     const doPublish = async (handle) => {
       const net = window.SL.net; if (!agent) return;
       if (!net) { pubSay(NEEDS_CLAUDE); return; }
+      if (!runtime && window.SLNET && !(await uid())) {
+        // sign in first; the page reloads and publishes this agent (resume below)
+        pubSay('Sign in with your wallet to publish. Your agent is saved in this browser and is published right after.');
+        if (agent._where !== 'account') await save(agent).catch(() => {});
+        window.SLNET.signIn({ kind: 'publish', id: agent.id });
+        return;
+      }
       pubSay(''); pubB.disabled = true;
       try { pubAs = await net.publish(agent, handle); pubForm.hidden = true; pubDraw(); toast(`Published as @${pubAs}. Others can run it now.`); }
       catch (e) { if (e && e.needHandle) { pubForm.hidden = false; $('input', pubForm).focus(); } else pubSay(net.pubErr(e)); }
@@ -465,6 +506,14 @@
     });
 
     apply('scout'); show(0); render();
-    loadAll();
+    loadAll().then(() => {
+      // back from a wallet sign-in started by Publish: open that agent and publish it
+      const r = !runtime && window.SLNET && window.SLNET.resume('publish');
+      const a = r && agents[r.id];
+      if (!a) return;
+      openAgent(a);
+      $('#launcher').scrollIntoView({ block: 'start' });
+      (a._where === 'account' ? Promise.resolve() : save(a)).catch(() => {}).then(() => doPublish());
+    });
   });
 })();

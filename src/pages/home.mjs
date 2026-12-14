@@ -110,7 +110,7 @@ function takePart() {
     <p class="lead">Publish what you build, or team up with other creators in a Grove.</p>
     <div class="pcards">
       <div class="pcard"><div class="art"><img class="wash" src="${u('assets/art/panel-warm.svg')}" alt="">${stall}<img src="${u('assets/art/m-glasses.svg')}" alt="" style="position:absolute;left:28%;bottom:31%;width:20%">
-        <div class="fcard" style="right:5%;top:8%"><div class="hd"><i></i>Your published agent</div><dl><div><dt>Job and settings</dt><dd>You choose</dd></div><div><dt>Who can run it</dt><dd>Everyone</dd></div><div><dt>Whose Claude answers</dt><dd>The runner’s</dd></div></dl><div class="flow" data-flow><b>Someone runs it</b> → <b>answer</b> → <b>+1 point</b></div></div></div>
+        <div class="fcard" style="right:5%;top:8%"><div class="hd"><i></i>Your published agent</div><dl><div><dt>Job and settings</dt><dd>You choose</dd></div><div><dt>Who can run it</dt><dd>Everyone</dd></div><div><dt>${alt('Whose Claude answers', 'Whose AI answers')}</dt><dd>The runner’s</dd></div></dl><div class="flow" data-flow><b>Someone runs it</b> → <b>answer</b> → <b>+1 point</b></div></div></div>
         <h3>Publish your agent.</h3>
         <p>Launch an agent, then publish it to the network with one click. Every other person who runs it on a day earns you a Spore Point.</p>
         ${btn(`Publish an agent ${I.right}`, 'publish.html')}</div>
@@ -127,7 +127,7 @@ function takePart() {
 // the live network: who is online, the newest published agents and the top creators (filled in by live.js)
 export function liveNet({ head = true } = {}) {
   return `<section class="rail sec" id="network">
-    ${head ? `${eyebrow('The network, live', 'network.html')}${title('Agents made by people.', 'Run by everyone.')}<p class="lead" style="max-width:660px">People publish the agents they build. Anyone can run them, and every answer comes from the runner’s own Claude. Creators earn Spore Points when others use their work.</p>` : ''}
+    ${head ? `${eyebrow('The network, live', 'network.html')}${title('Agents made by people.', 'Run by everyone.')}<p class="lead" style="max-width:660px">${alt('People publish the agents they build. Anyone can run them, and every answer comes from the runner’s own Claude. Creators earn Spore Points when others use their work.', 'People publish the agents they build. Anyone can run them, and every answer comes from the runner’s own AI account. Creators earn Spore Points when others use their work.')}</p>` : ''}
     <div class="lnet" data-net-home>
       <div class="lnet-card lnet-on"><h4><span class="dotg"></span>Online now</h4><p class="lnet-big"><b data-online-n>1</b> <span data-online-word>person</span></p><p class="muted" data-online-where>with this site open, counting you.</p><a class="go" href="${u('network.html')}#online">See who ${I.right}</a></div>
       <div class="lnet-card lnet-agents"><h4>Newest agents</h4><ul class="lnet-list" data-net-latest><li class="muted">Loading the network…</li></ul><a class="go" href="${u('network.html')}#agents">All published agents ${I.right}</a></div>
@@ -169,7 +169,7 @@ ${statsBand()}
 ${labRow()}
 <section class="rail sec lx-sec lx-home" id="launcher">
   ${eyebrow('Launch your agent', 'launch.html')}${title('Launch your agent.', 'Live in a minute.')}
-  <p class="lead">${alt('Describe a job, give it a face and a daily limit, then run it. Your agent works right here on Claude, it is saved to your account, and one click publishes it to the network.', 'Describe a job, give it a face and a daily limit, then run it. Your agent works right here through your own OpenRouter account, with Claude or a free model, and is kept in this browser.')}</p>
+  <p class="lead">${alt('Describe a job, give it a face and a daily limit, then run it. Your agent works right here on Claude, it is saved to your account, and one click publishes it to the network.', 'Describe a job, give it a face and a daily limit, then run it. Your agent works right here through your own OpenRouter account, with Claude or a free model. Sign in with your wallet and one click publishes it to the network.')}</p>
   ${launcher()}
   <p class="page-note lx-more"><a class="link" href="${u('launch.html')}">Templates and FAQ for agents ${I.right}</a></p>
 </section>

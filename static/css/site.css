@@ -162,6 +162,9 @@ a.eyebrow:hover span{transform:translateX(3px)}
 .wm-note{font-size:13px;line-height:1.4;color:var(--sub);margin:10px 2px}
 .wm-link{display:inline-block;font-size:14px;color:var(--accent);margin:0 2px 12px}
 .wm-link:hover{text-decoration:underline}
+.wm-net{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding:10px 2px;margin:0 0 10px}
+.wm-net[hidden]{display:none}
+.wm-net .link{font-size:13px}
 .wm-out{width:100%}
 .sheet{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:0 16px 24px;overflow:auto;animation:sheetin .22s cubic-bezier(.2,.8,.2,1) both}
 .sheet.closing{animation:sheetout .14s ease-in both}

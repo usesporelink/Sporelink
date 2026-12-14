@@ -16,6 +16,8 @@
   },
   "devDependencies": {
     "@privy-io/react-auth": "3.53.1",
+    "@supabase/postgrest-js": "2.120.0",
+    "@supabase/realtime-js": "2.120.0",
     "esbuild": "^0.28.2",
     "playwright": "^1.63.0",
     "react": "^19.3.1",
