@@ -1,6 +1,6 @@
 // Layout and shared components. Every href passed around is site-root relative
 // ("network.html", "docs/quickstart.html"); `u()` turns it into a page-relative link.
-import { BRAND, NAV, FOOTER, LABS, X_HANDLE, X_URL } from './data.mjs';
+import { BRAND, NAV, FOOTER, LABS, X_HANDLE, X_URL, SITE_URL, NOINDEX } from './data.mjs';
 import { LANES, MARKET, CH, ORG_OF, labsTop, mono, usd, ctxFmt, pick, sourceNote } from './real.mjs';
 import { labLogo, provLogo, toolLogo } from './logos.mjs';
 import { markSVG } from './art.mjs';
@@ -217,6 +217,8 @@ export function page({ title: t, desc, body, depth = 0, bodyClass = '', banner =
   setDepth(depth);
   const full = t ? `${t} | ${BRAND}` : `${BRAND} | The open intelligence network`;
   const rendered = typeof body === 'function' ? body() : body;
+  const description = desc || `${BRAND} is the open intelligence network: launch an AI agent, publish it, and let anyone run it on their own Claude.`;
+  const url = SITE_URL + (path === 'index.html' ? '' : path);
   setDepth(depth);
   return `<!DOCTYPE html>
 <html lang="en">
@@ -226,9 +228,22 @@ export function page({ title: t, desc, body, depth = 0, bodyClass = '', banner =
 <title>${esc(full)}</title>${path === 'index.html' ? `\n<link rel="artifact-thumbnail" href="thumb.png">` : ''}
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <meta name="claude:search" content="${esc(`${BRAND} is an open intelligence network built around Robinhood Chain. Live on the site: a Claude chat, an agent launcher, a shared network where people publish AI agents and run each other’s agents on their own Claude, Spore Points for creators (no cash value), Groves (teams of creators), a live count of who is online, real prices for every AI model on the market, and live Robinhood Chain and USDG figures. The Sporelink Gateway is a free, open-source local AI router (one Node.js file) that runs an OpenAI- and Anthropic-compatible endpoint on port 8377 and routes through OpenRouter with the user's own key. Illustrated with a watercolour mushroom forest and a round mushroom mascot.`)}">
-<meta name="description" content="${esc(desc || `${BRAND} is the open intelligence network: launch an AI agent, publish it, and let anyone run it on their own Claude.`)}">
+<meta name="description" content="${esc(description)}">
+${NOINDEX.includes(path) ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${BRAND}">
+<meta property="og:title" content="${esc(full)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE_URL}thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${BRAND}: the open intelligence network. A watercolour mushroom forest with the mascot and the agent launcher.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@${X_HANDLE}">
+<meta name="twitter:image" content="${SITE_URL}thumb.png">
+<meta name="theme-color" content="#d9efea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1a18" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="${u('assets/art/favicon.svg')}">
 <link rel="preload" href="${u('assets/fonts/geist-pixel.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('assets/css/site.css')}">

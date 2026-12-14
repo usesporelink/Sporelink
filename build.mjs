@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { createRequire } from 'module';
 import { forest, panel, mascotSVG, cloudSVG, sporeSVG, coinSVG, markPath } from './src/art.mjs';
 import { page } from './src/ui.mjs';
+import { SITE_URL, NOINDEX } from './src/data.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'dist');
@@ -170,14 +171,21 @@ if (!process.argv.includes('--no-wallet')) try {
 // ---------- pages ----------
 const dir = path.join(ROOT, 'src/pages');
 let count = 0;
+const listed = [];
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs')).sort()) {
   const mod = await import(pathToFileURL(path.join(dir, f)).href);
   for (const p of mod.default) {
     const depth = p.path.split('/').length - 1;
     write(p.path, rewriteArt(page({ ...p, depth })));
+    if (!NOINDEX.includes(p.path)) listed.push(p.path);
     count++;
   }
 }
+// sitemap.xml and robots.txt, for the public copy at SITE_URL
+const today = new Date().toISOString().slice(0, 10);
+listed.sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${SITE_URL}${p === 'index.html' ? '' : p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin.html\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 // ---------- share thumbnail: the home hero at 1200x630, cached in .cache/thumb.png (node build.mjs --thumb to redo) ----------
 {
   const cached = path.join(ROOT, '.cache', 'thumb.png');

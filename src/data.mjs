@@ -2,6 +2,10 @@
 export const BRAND = 'Sporelink';
 export const X_HANDLE = 'usesporelink';
 export const X_URL = `https://x.com/${X_HANDLE}`;
+// The public copy of the site, for canonical links, link previews and the sitemap.
+export const SITE_URL = 'https://usesporelink.com/';
+// Pages kept out of search engines and the sitemap.
+export const NOINDEX = ['admin.html', '404.html'];
 export const PORT = 8377;
 
 export const NAV = [

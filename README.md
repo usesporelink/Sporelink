@@ -657,7 +657,7 @@ The site is published as a Claude artifact: build it with `node build.mjs --no-w
 
 `dist/` also works on any static host. There the pages, prices, charts, docs and downloads all work. The launcher, the network and everything else that needs Claude show a note asking visitors to open the page in Claude.
 
-The public copy at **usesporelink.com** is served by GitHub Pages. The [Build workflow](.github/workflows/build.yml) publishes `dist/` on every push to `main`, once Pages is turned on in the repository settings with **GitHub Actions** as its source.
+The public copy at **usesporelink.com** is served by GitHub Pages. Every page carries a canonical link and link-preview tags (Open Graph and X cards, with `thumb.png` as the image), and the build writes `sitemap.xml` and `robots.txt` for it; `admin.html` and `404.html` are kept out of search engines. The [Build workflow](.github/workflows/build.yml) publishes `dist/` on every push to `main`, once Pages is turned on in the repository settings with **GitHub Actions** as its source.
 
 ## Brand
 
