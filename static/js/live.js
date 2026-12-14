@@ -187,7 +187,7 @@
     if (c === 'not_granted') return 'This page is not allowed to use Claude. Allow it when Claude asks, then try again.';
     if (c === 'rate_limited') return 'Claude is busy for this page right now. Wait a minute, then try again.';
     if (e && e.name === 'AbortError') return 'Stopped.';
-    return 'Claude could not answer just now. Please try again.';
+    return viaOR() ? 'The AI could not answer just now. Please try again.' : 'Claude could not answer just now. Please try again.';
   };
   window.SL.errText = errText;
 
@@ -241,7 +241,7 @@
         msgs.pop(); ans.textContent = (e && e.text ? e.text + '\n\n' : '') + errText(e); ans.classList.add('muted');
       } finally { busy = false; state.textContent = 'Live'; drawState(); conv.scrollTop = conv.scrollHeight; }
     };
-    form.addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value; ta.value = ''; grow(); send(t); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (busy) return; const t = ta.value; ta.value = ''; grow(); send(t); }); // while it answers, keep what is typed
     $$('[data-chat-q]', box).forEach((b) => b.addEventListener('click', () => send(b.textContent)));
   });
 
@@ -492,7 +492,7 @@
       con.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
       if (task && !editing) run(task);
     });
-    ask.addEventListener('submit', (e) => { e.preventDefault(); const t = askTa.value; run(t); askTa.value = ''; });
+    ask.addEventListener('submit', (e) => { e.preventDefault(); if (busy) return; const t = askTa.value; run(t); askTa.value = ''; });
     askTa.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ask.requestSubmit(); } });
     stopB.addEventListener('click', () => { if (ctrl) ctrl.abort(); });
     $('[data-edit]', con).addEventListener('click', () => toDraft(true));

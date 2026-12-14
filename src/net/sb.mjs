@@ -25,7 +25,7 @@ const fail = (error) => {
   const text = String((error && error.message) || '');
   let message = 'Could not save. Please try again.';
   if (code === '23505') message = /grove/i.test(text) ? 'A Grove with that name exists. Join it, or pick another name.' : 'That handle is taken. Pick another handle.';
-  else if (code === '42501' || /row-level security|permission denied/i.test(text)) message = 'Sign in with your wallet first.';
+  else if (code === '42501' || /row-level security|permission denied/i.test(text)) message = readSession() ? 'Only the account that owns this can change it.' : 'Sign in with your wallet first.';
   else if (code === 'P0001') message = text;
   else if (code === '23514') message = 'That is too long to save.';
   else if (/jwt|token/i.test(text) || code === 'PGRST301' || code === 'PGRST303') message = 'Your sign-in has expired. Sign in with your wallet again.';

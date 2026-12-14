@@ -8,6 +8,13 @@
   const SL = window.SL; if (!SL) return;
   const { $, $$, use, uid, toast, why, NEEDS_CLAUDE, today, ROOT } = SL;
   const safe = (name, fn) => { try { const r = fn(); if (r && typeof r.catch === 'function') r.catch((e) => console.warn('[sporelink net]', name, e)); } catch (e) { console.warn('[sporelink net]', name, e); } };
+  // A form sent before its handler is attached would reload the page and lose what was typed:
+  // hold the submit, then run it once the handler is ready.
+  const hold = (form, say) => {
+    let fn = null, waiting = false;
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (fn) { fn(e); return; } waiting = true; say('One moment: still loading.'); });
+    return (f) => { fn = f; if (waiting) { waiting = false; f(new Event('submit')); } };
+  };
   const PATH = document.body.dataset.path || '';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const clean = (v, n = 200) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g, ' ').trim().slice(0, n);
@@ -372,16 +379,17 @@
     gates();
     const form = $('[data-profile-form]'), errEl = $('[data-profile-err]'), pubList = $('[data-my-published]'), saved = $('[data-my-saved]');
     const say = (m) => { errEl.textContent = m || ''; errEl.hidden = !m; };
+    const onSubmit = hold(form, say);
     const [db, me] = await Promise.all([netReady, uid()]);
     if (db && !me && WEB) {
       // reading works without an account; your studio needs your wallet
       saved.textContent = ''; saved.appendChild(signinLi('Sign in to see the agents saved to your account and publish them.'));
       pubList.textContent = ''; pubList.appendChild(signinLi('Sign in to see what you published.'));
-      form.addEventListener('submit', (e) => { e.preventDefault(); window.SLNET.signIn(); });
+      onSubmit(() => { say(''); window.SLNET.signIn(); });
       $('[type="submit"]', form).textContent = 'Sign in with your wallet';
       return;
     }
-    if (!db || !me) { saved.textContent = ''; saved.appendChild(el('li', 'muted', NEEDS_CLAUDE)); return; }
+    if (!db || !me) { saved.textContent = ''; saved.appendChild(el('li', 'muted', NEEDS_CLAUDE)); onSubmit(() => say(NEEDS_CLAUDE)); return; }
     if ((await canWrite()) === false) $$('input,button', form).forEach((x) => { x.disabled = true; });
     if (WEB && SL.adoptLocal) await SL.adoptLocal().catch(() => {});
     let mine = [];
@@ -420,8 +428,8 @@
       });
     };
     onNet(draw);
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault(); say('');
+    onSubmit(async () => {
+      say('');
       const btn = $('[type="submit"]', form); btn.disabled = true;
       try { await net.saveProfile(form.elements.handle.value, form.elements.bio.value); toast('Profile saved'); } catch (e2) { say(pubErr(e2)); } finally { btn.disabled = false; }
     });
@@ -433,8 +441,9 @@
     gates();
     const form = $('[data-grove-form]'), errEl = $('[data-grove-err]'), del = $('[data-grove-del]'), status = $('[data-grove-status]'), leave = $('[data-grove-leave]');
     const say = (m) => { errEl.textContent = m || ''; errEl.hidden = !m; };
+    const onSubmit = hold(form, say);
     const [db, me] = await Promise.all([netReady, uid()]);
-    if (!db) return;
+    if (!db) { onSubmit(() => say(WEB ? 'The network could not be reached just now. Refresh the page to try again.' : NEEDS_CLAUDE)); return; }
     const w = await canWrite();
     if (w === false) $$('input,button', form).forEach((x) => { x.disabled = true; });
     const setGrove = async (gid) => {
@@ -481,8 +490,8 @@
       leave.hidden = !cur || w === false;
     };
     onNet(draw);
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault(); say('');
+    onSubmit(async () => {
+      say('');
       if (!form.checkValidity()) { form.reportValidity(); return; }
       if (!me) { if (WEB) window.SLNET.signIn(); else say(NEEDS_CLAUDE); return; }
       const btn = $('[data-grove-save]'); btn.disabled = true;

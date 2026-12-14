@@ -118,7 +118,13 @@
     const reader = r.body.getReader(), dec = new TextDecoder();
     let buf = '', text = '', finish = null;
     for (;;) {
-      const { done, value } = await reader.read();
+      let chunk;
+      try { chunk = await reader.read(); } catch (e) {
+        // stopped, or the connection dropped mid-answer: keep what already arrived
+        if (e && e.name === 'AbortError') { try { e.text = text; } catch (x) { /* read-only */ } throw e; }
+        throw Object.assign(fail('or_net', 'The connection to OpenRouter dropped before the answer finished. Please try again.'), { text });
+      }
+      const { done, value } = chunk;
       if (done) break;
       buf += dec.decode(value, { stream: true });
       let i;
