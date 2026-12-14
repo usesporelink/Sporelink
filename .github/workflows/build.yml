@@ -2,12 +2,17 @@ name: Build
 
 # Builds every page on each push and pull request. On main, the site is also published to
 # GitHub Pages (usesporelink.com) once Pages is turned on with "GitHub Actions" as its source.
+# On main it first fetches fresh market and chain data, and it runs again every 3 hours, so the
+# prices and Robinhood Chain figures on usesporelink.com stay current. Pull requests use the
+# snapshot committed in data/.
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
 
 permissions:
   contents: read
@@ -29,6 +34,16 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
+      - name: Refresh market and chain data
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          cp -r data "$RUNNER_TEMP/data-snapshot"
+          if npm run data && node -e "for (const f of ['models','chain']) JSON.parse(require('fs').readFileSync('data/' + f + '.json'))"; then
+            echo "Fresh data: $(node -p "require('./data/chain.json').fetched")"
+          else
+            cp -r "$RUNNER_TEMP/data-snapshot/." data/
+            echo "::warning::Could not refresh the data; building with the committed snapshot."
+          fi
       - run: npm run build
       - name: Check every page was built
         run: |

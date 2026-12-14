@@ -646,6 +646,8 @@ npm run live-doc   # print the live/stats document for the artifact database
 
 Neither source needs an API key. Written to the artifact database, the `live/stats` document updates the figures on every open page.
 
+On GitHub, the [Build workflow](.github/workflows/build.yml) runs `npm run data` before every build on `main` and again every 3 hours, then republishes usesporelink.com, so the public copy's prices and chain figures are never more than a few hours old. If a source cannot be reached, it builds with the snapshot in `data/` and leaves a warning on the run.
+
 | File | Source | What it holds |
 |---|---|---|
 | `data/models.json` | `openrouter.ai/api/v1/models` and each model's endpoints | Every model, its cheapest provider price, provider count, context, uptime, release date, lab |

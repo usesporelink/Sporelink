@@ -521,7 +521,17 @@
     btns.forEach((b) => b.addEventListener('click', async () => {
       const d = dl || (await use('downloads'));
       const data = zip || (await zipP);
-      if (!d || !data) { toast('Saving files is not available in this view. Use “Read the source” and save it as sporelink.mjs.'); return; }
+      if (!data) { toast('The download could not be prepared. Use “Read the source” and save it as sporelink.mjs.'); return; }
+      if (!d) {
+        // A normal website (usesporelink.com): let the browser save the zip.
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([data], { type: 'application/zip' }));
+        a.download = 'sporelink-gateway.zip';
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        toast('Downloading sporelink-gateway.zip');
+        return;
+      }
       try { const r = await d.save({ filename: 'sporelink-gateway.zip', data: data.slice(0) }); if (r && r.status === 'saved') toast('Saved sporelink-gateway.zip'); }
       catch (e) { if (e && e.code === 'declined') return; toast(e && e.code === 'rate_limited' ? 'One moment, then try again.' : 'Could not save the file here. Use “Read the source” instead.'); }
     }));
