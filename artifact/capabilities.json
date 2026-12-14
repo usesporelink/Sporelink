@@ -1,0 +1,22 @@
+{
+  "user": {},
+  "db": {
+    "rules": [
+      { "path": "waitlist", "read": "admin", "write": "owner" },
+      { "path": "waitlist/{self}", "read": "view", "write": "interact" },
+      { "path": "projects", "read": "admin", "write": "owner" },
+      { "path": "projects/{self}", "read": "view", "write": "interact" },
+      { "path": "creators", "read": "view", "write": "owner" },
+      { "path": "creators/{self}", "read": "view", "write": "interact" },
+      { "path": "runs", "read": "view", "write": "owner" },
+      { "path": "runs/{self}", "read": "view", "write": "interact" },
+      { "path": "groves", "read": "view", "write": "owner" },
+      { "path": "groves/{self}", "read": "view", "write": "interact" },
+      { "path": "live", "read": "view", "write": "owner" }
+    ]
+  },
+  "room": {},
+  "sample": {},
+  "downloads": {},
+  "desktop": {}
+}

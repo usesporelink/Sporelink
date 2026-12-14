@@ -1,0 +1,5 @@
+Logo files in this folder come from lobe-icons (@lobehub/icons-static-svg 1.107.0),
+https://github.com/lobehub/lobe-icons, released under the MIT License, Copyright (c) LobeHub.
+
+Each logo is a trademark of its owner. Sporelink shows a logo only to identify that company's
+models or inference service in real market data. No endorsement is implied.

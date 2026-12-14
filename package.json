@@ -1,0 +1,27 @@
+{
+  "name": "sporelink-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Sporelink website: launch an AI agent, publish it to the network, and get the Sporelink Gateway.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:thumb": "node build.mjs --thumb",
+    "preview": "python3 -m http.server 8080 --directory dist",
+    "data": "node tools/fetch-models.mjs && python3 tools/fetch-chain.py",
+    "live-doc": "node tools/live-doc.mjs",
+    "art:x": "node brand/x/make-x.mjs",
+    "art:github": "node brand/github/make-github.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usesporelink/sporelink.git"
+  }
+}

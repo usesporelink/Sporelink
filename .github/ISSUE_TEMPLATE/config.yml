@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Gateway problems
+    url: https://github.com/usesporelink/gateway/issues
+    about: Issues with the sporelink command go to the gateway repository.
+  - name: Report a security problem
+    url: https://github.com/usesporelink/sporelink/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: News on X
+    url: https://x.com/usesporelink
+    about: Follow @usesporelink.
