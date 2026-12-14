@@ -613,6 +613,8 @@ The site is published as a Claude artifact: upload everything in `dist/` and dec
 
 `dist/` also works on any static host. There the pages, prices, charts, docs and downloads all work. The launcher, the network and everything else that needs Claude show a note asking visitors to open the page in Claude.
 
+The public copy at **usesporelink.com** is served by GitHub Pages. The [Build workflow](.github/workflows/build.yml) publishes `dist/` on every push to `main`, once Pages is turned on in the repository settings with **GitHub Actions** as its source.
+
 ## Brand
 
 <p align="center">
