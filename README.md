@@ -55,6 +55,7 @@ There are no previews and no waitlists for things that do not exist: every featu
   - [Live prices](#live-prices)
   - [SporeStats: the market and Robinhood Chain](#sporestats-the-market-and-robinhood-chain)
   - [Connect wallet](#connect-wallet)
+  - [Chat and agents on usesporelink.com](#chat-and-agents-on-usesporelinkcom)
   - [The gateway page](#the-gateway-page)
   - [Desktop app](#desktop-app)
   - [Coding, docs, integrations and blog](#coding-docs-integrations-and-blog)
@@ -326,6 +327,23 @@ The button appears only on usesporelink.com (and on `localhost` while you work o
 
 The Privy app ID is public by design: it sits in the page code of every site that uses Privy. The app secret is a different value and never goes in this repository. In the [Privy dashboard](https://dashboard.privy.io), the app's **Allowed domains** should list `https://usesporelink.com` and `https://www.usesporelink.com`, so no other site can use the app ID.
 
+### Chat and agents on usesporelink.com
+
+Inside Claude, the chat and the agents run on the visitor's own Claude. The public website has no Claude runtime, so there they run through the visitor's **own OpenRouter account** instead. Sporelink has no server and pays for nothing.
+
+| Step | What happens |
+|---|---|
+| Ask the chat or run an agent | If OpenRouter is not connected yet, the **AI on this website** window opens |
+| Pick a model | **Claude**: Haiku 5.5, Sonnet 5.5 or Opus 5.5, by the agent's Fast, Balanced or Deep thinking power, paid from the visitor's OpenRouter credit. **Free model**: a free model from OpenRouter's live list, at no cost |
+| Press **Connect OpenRouter** | The visitor signs in at openrouter.ai and approves a key for the site ([OAuth with PKCE](https://openrouter.ai/docs/use-cases/oauth-pkce), no secret involved). The key can spend at most $5 and expires after a day unless they change that |
+| Back on the site | The key is kept in that browser tab's session storage only. Answers stream from OpenRouter straight into the page, labelled with the model that wrote them |
+
+Agents made on the website are kept in the visitor's browser. Publishing to the network, Spore Points, Groves and who is online need the shared database inside Claude, so the website says so on those pages and links to the launcher. The updates button opens [@usesporelink on X](https://x.com/usesporelink), and the project form opens a GitHub issue in this repository.
+
+| File | What it does |
+|---|---|
+| [`static/js/ai.js`](static/js/ai.js) | OpenRouter sign-in, the model choice, streaming answers, and the website's own wording for text written for Claude |
+
 ### The gateway page
 
 `gateway.html` presents the [Sporelink Gateway](#the-sporelink-gateway) and serves it as a download.
@@ -469,6 +487,7 @@ The page code that talks to the runtime:
 | [`static/js/net.js`](static/js/net.js) | Network directory and run dialog, presence, Spore Points, Groves, gateway download, desktop panel |
 | [`static/js/admin.js`](static/js/admin.js) | Owner tools: sign-ups, project submissions, moderation, CSV export |
 | [`static/js/wallet.js`](static/js/wallet.js) | Connect wallet on usesporelink.com (hidden inside Claude). See [Connect wallet](#connect-wallet) |
+| [`static/js/ai.js`](static/js/ai.js) | Chat and agents through OpenRouter on usesporelink.com (not loaded inside Claude). See [Chat and agents on usesporelink.com](#chat-and-agents-on-usesporelinkcom) |
 
 All text from the database is written into the page as text, never as HTML.
 
@@ -587,7 +606,7 @@ src/
   wallet/app.jsx       wallet sign-in with Privy, bundled by esbuild into assets/js/wallet/
 static/                copied to dist/assets/
   css/site.css         every style, light and dark
-  js/                  site.js, live.js, net.js, admin.js, wallet.js
+  js/                  site.js, live.js, net.js, admin.js, wallet.js, ai.js
   fonts/               Geist, Geist Mono, Geist Pixel, Instrument Sans (OFL)
   logos/               78 lab and provider logos
   brand/               the X avatar and header, shown on the brand page
@@ -657,7 +676,7 @@ On GitHub, the [Build workflow](.github/workflows/build.yml) runs `npm run data`
 
 The site is published as a Claude artifact: build it with `node build.mjs --no-wallet`, upload everything in `dist/` and declare the capabilities in [`artifact/capabilities.json`](artifact/capabilities.json). Claude can do both for you with its artifact tools.
 
-`dist/` also works on any static host. There the pages, prices, charts, docs and downloads all work. The launcher, the network and everything else that needs Claude show a note asking visitors to open the page in Claude.
+`dist/` also works on any static host. There the pages, prices, charts, docs and downloads all work. On usesporelink.com (and `localhost`) the chat and the launcher run through the visitor's OpenRouter account; on other hosts, and for the network, which needs Claude's shared database, the page shows a short note.
 
 The public copy at **usesporelink.com** is served by GitHub Pages. Every page carries a canonical link and link-preview tags (Open Graph and X cards, with `thumb.png` as the image), and the build writes `sitemap.xml` and `robots.txt` for it; `admin.html` and `404.html` are kept out of search engines. The [Build workflow](.github/workflows/build.yml) publishes `dist/` on every push to `main`, once Pages is turned on in the repository settings with **GitHub Actions** as its source.
 
@@ -704,7 +723,7 @@ The full details are on the site's `privacy.html` and `privacy-policy.html` page
 ## FAQ
 
 **What can I use today?**
-Everything on the site works now. You can chat with Claude, launch and run agents, publish them, run other people's agents, earn Spore Points, start or join a Grove, and see who is online. You can also download the gateway and run your own AI router.
+Inside Claude, everything: chat with Claude, launch and run agents, publish them, run other people's agents, earn Spore Points, start or join a Grove, and see who is online. On usesporelink.com: chat and run your own agents through your OpenRouter account (free models cost nothing), download the gateway, connect a wallet, and follow live prices and Robinhood Chain.
 
 **Do I need crypto, a wallet or a card?**
 No. A wallet is optional: on usesporelink.com you can connect one to sign in and see its USDG and ETH, and signing in is a free message, never a transaction. Nothing on the site asks for a payment. Agents run on Claude. The gateway uses your own OpenRouter account, which you top up with OpenRouter directly.
@@ -725,7 +744,7 @@ Sporelink is built around Robinhood Chain, an Ethereum layer 2 with sub-second b
 From OpenRouter's public models API. The site takes the cheapest provider for each model and counts how many providers serve it.
 
 **Does the site work outside Claude?**
-Yes, as a static site. Prices, charts, docs and the gateway download work anywhere. The parts that need Claude show a short note.
+Yes, as a static site. Prices, charts, docs and the gateway download work anywhere. On usesporelink.com the chat and the launcher also work, through the visitor's OpenRouter account. The parts that need Claude's shared database show a short note.
 
 **Can I run it myself?**
 Yes. Build it with `npm run build`, then publish `dist/` as your own Claude artifact or put it on any static host. See [Build it](#build-it).

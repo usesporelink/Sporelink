@@ -9,6 +9,9 @@ let DEPTH = 0;
 export const setDepth = (d) => { DEPTH = d; };
 export const u = (href) => (/^(https?:|mailto:|#)/.test(href) ? href : '../'.repeat(DEPTH) + href);
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Text that differs on usesporelink.com, where the chat and agents run through the visitor's OpenRouter account
+// instead of Claude: ai.js swaps in the second text there (plain text only).
+export const alt = (inClaude, onWeb) => `<span data-public="${esc(onWeb)}">${inClaude}</span>`;
 
 export const I = {
   x: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',
@@ -258,6 +261,7 @@ ${rendered}
 ${bare ? '' : footer()}
 ${versionsDialog()}
 <script src="${u('assets/js/site.js')}" defer></script>
+<script src="${u('assets/js/ai.js')}" defer></script>
 <script src="${u('assets/js/live.js')}" defer></script>
 <script src="${u('assets/js/net.js')}" defer></script>
 <script src="${u('assets/js/wallet.js')}" defer></script>

@@ -1,6 +1,6 @@
 import { INTEGRATIONS } from '../data.mjs';
 import { MARKET } from '../real.mjs';
-import { I, u, btn, title, phero, sec, head, cardx, faq, terminal, toolBadge } from '../ui.mjs';
+import { I, u, btn, title, phero, sec, head, cardx, faq, terminal, toolBadge, alt } from '../ui.mjs';
 
 // ---------- launcher data (read by static/js/live.js) ----------
 const TPLS = {
@@ -45,7 +45,7 @@ export const launcher = () => `
     </div>
 
     <div class="lx-pane" data-p="1" hidden>
-      <div class="lx-f"><span>Thinking power</span>${radios('tier', TIERS, t0.tier)}<small>Every run is answered by Claude. Deeper thinking takes longer.</small></div>
+      <div class="lx-f"><span>Thinking power</span>${radios('tier', TIERS, t0.tier)}<small>${alt('Every run is answered by Claude. Deeper thinking takes longer.', 'On this website, Fast, Balanced and Deep use Claude Haiku, Sonnet and Opus through your OpenRouter account. Pick a free model in the AI settings to pay nothing.')}</small></div>
       <div class="lx-2">
         <label class="lx-f"><span>Answer style</span>${select('style', STYLES, t0.style)}</label>
         <label class="lx-f"><span>Tone</span>${select('tone', TONES, t0.tone)}</label>
@@ -98,7 +98,7 @@ export const launcher = () => `
 const heroArt = `<div class="lx-hero-art" aria-hidden="true">
   ${[[18, 0, 5.2], [32, 1.6, 6.4], [47, 0.8, 5.8], [61, 2.4, 6.8], [74, 1.2, 5.5], [86, 3, 6.1]].map(([x, d, t]) => `<img class="lx-spore" src="${u('assets/art/spore.svg')}" alt="" style="--x:${x}%;--d:${d}s;--t:${t}s">`).join('')}
   <img class="lx-pilot" src="${av('headset')}" alt="">
-  <div class="tagpill lx-pill"><span class="lx-dot"></span>agent “spore-scout” is ready<small>runs on Claude · saved to your account</small></div>
+  <div class="tagpill lx-pill"><span class="lx-dot"></span>agent “spore-scout” is ready<small>${alt('runs on Claude · saved to your account', 'runs through OpenRouter · kept in this browser')}</small></div>
 </div>`;
 
 const steps = [
@@ -120,13 +120,13 @@ export default [{
   path: 'launch.html', title: 'Launch your agent',
   desc: 'Launch an AI agent in a minute: give it a job, a face and hard daily limits, and it runs right away on Claude. Saved privately to your account.',
   body: () => `
-${phero({ eb: 'Launch your agent', a: 'Launch your agent.', b: 'Live in a minute.', lead: 'Describe a job, choose how hard it should think and set a daily limit. Your agent runs right here on Claude, it is saved privately to your account, and one click publishes it to the network.', btns: `${btn(`Open the launcher ${I.right}`, '#launcher')}${btn('Agent docs', 'docs/agents.html', 'ghost')}`, art: 'scene-night.svg', side: heroArt })}
+${phero({ eb: 'Launch your agent', a: 'Launch your agent.', b: 'Live in a minute.', lead: alt('Describe a job, choose how hard it should think and set a daily limit. Your agent runs right here on Claude, it is saved privately to your account, and one click publishes it to the network.', 'Describe a job, choose how hard it should think and set a daily limit. Your agent runs right here through your own OpenRouter account, with Claude or a free model, and is kept in this browser.'), btns: `${btn(`Open the launcher ${I.right}`, '#launcher')}${btn('Agent docs', 'docs/agents.html', 'ghost')}`, art: 'scene-night.svg', side: heroArt })}
 
 ${sec(`${head('How it works', 'From idea to live agent', 'in four steps.')}
 <ol class="lx-steps">${steps.map(([b, p], i) => `<li data-rv><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${b}</b><p>${p}</p></li>`).join('')}</ol>`)}
 
 <section class="rail sec lx-sec" id="launcher">
-  ${head('The launcher', 'Build it here.', 'Then put it to work.', 'This is the real thing: launching saves your agent and runs its first task on Claude. Claude asks you once before this page may use it. Nothing here costs money or needs a wallet.')}
+  ${head('The launcher', 'Build it here.', 'Then put it to work.', alt('This is the real thing: launching saves your agent and runs its first task on Claude. Claude asks you once before this page may use it. Nothing here costs money or needs a wallet.', 'This is the real thing: launching saves your agent in this browser and runs its first task right away. On this website it runs through your own OpenRouter account: free models cost nothing, Claude uses your OpenRouter credit. Nothing is paid to Sporelink.'))}
   ${launcher()}
 </section>
 
@@ -150,9 +150,9 @@ ${cardx({ ic: 'plug', t: 'Agents in your code', p: 'Building agents in Python or
 
 ${faq([
   ['What does “launch” actually do?', 'It saves your agent (its name, job, face and limits) to your Claude account and runs its first task on Claude. Afterwards you can give it new tasks from the same box, and see its recent runs.'],
-  ['Which AI answers?', 'Claude, through the page you are on. Fast, Balanced and Deep choose how much thinking it does. Claude asks you once before this page may use it.'],
+  ['Which AI answers?', alt('Claude, through the page you are on. Fast, Balanced and Deep choose how much thinking it does. Claude asks you once before this page may use it.', 'On usesporelink.com, the model you pick in the AI settings, through your own OpenRouter account: Claude Haiku, Sonnet or Opus for Fast, Balanced and Deep, or a free model. Inside Claude, it is your own Claude.')],
   ['Who can see my agents?', 'Only you. They are stored in a private part of this page’s database tied to your account. If Claude cannot save there, the agent is kept in this browser instead, and the launcher says so.'],
-  ['Does it cost anything?', 'No. Nothing on this page asks for money, a card or a wallet. The daily limit exists to keep each agent’s work in bounds.'],
+  ['Does it cost anything?', alt('No. Nothing on this page asks for money, a card or a wallet. The daily limit exists to keep each agent’s work in bounds.', 'Not to Sporelink. Free models cost nothing. Claude models are paid from your own OpenRouter credit, and the key this site gets can spend at most $5 unless you change that. The daily limit keeps each agent’s work in bounds.')],
   ['Can it browse the web or use tools?', 'No. It works from Claude’s own knowledge and says when something may be out of date. Paste the material in your task when it needs a source.'],
   ['What does publishing share?', 'The agent’s name, job, face and settings, under a handle you choose. Never your tasks or its answers. Publishing needs contributor access to this page. <a href="publish.html">More on publishing</a>.'],
 ])}

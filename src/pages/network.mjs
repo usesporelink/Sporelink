@@ -1,13 +1,13 @@
 // The live agent network: who is online, published agents, Groves, Spore Points, privacy.
 // Everything marked data-* here is filled in by static/js/live.js from the room and the database.
-import { I, u, btn, title, eyebrow, faq, cta, phero, sec, head, cardx, checks, mascotImg, esc } from '../ui.mjs';
+import { I, u, btn, title, eyebrow, faq, cta, phero, sec, head, cardx, checks, mascotImg, esc, alt } from '../ui.mjs';
 import { liveNet } from './home.mjs';
 import { BRAND } from '../data.mjs';
 
 const AV = ['bandana', 'glasses', 'headset', 'shades', 'crown', 'red'];
 const avatars = `<script type="application/json" data-avatars>${JSON.stringify(Object.fromEntries(AV.map((a) => [a, u(`assets/art/m-${a}.webp`)])))}</script>`;
 const gate = (what) => `<div class="callout gate" data-gate hidden><p><b>View-only link.</b> You can browse and run agents, but ${what} needs contributor access to this page. Ask the person who shared it with you to make you a contributor.</p></div>`;
-const offline = `<div class="callout" data-offline hidden><p>The live network works inside Claude. Open this page on claude.ai while signed in to see it.</p></div>`;
+const offline = `<div class="callout" data-offline hidden><p>${alt('The live network works inside Claude. Open this page on claude.ai while signed in to see it.', 'The shared network (published agents, runs, Spore Points and Groves) works inside Claude and is not available on this website. Here you can build and run your own agents:')} <a class="web-only" href="${u('launch.html')}#launcher" hidden>open the launcher →</a></p></div>`;
 
 const runDialog = `<dialog class="dlg run-dlg" data-run-dlg aria-labelledby="run-title">
   <div class="dlg-in">
@@ -209,6 +209,7 @@ ${[
   ['Online now', 'A random spore name, the page you are on and your account ID', 'Nowhere: live only', 'People with the site open, while you are here'],
   ['Updates emails', 'Your email and the topics you picked', 'This page’s database', 'The page owner only'],
   ['Project submissions', 'Project name, link, category and contact email', 'This page’s database', 'The page owner only'],
+  ['Chat and agents on usesporelink.com', 'Your OpenRouter key (this tab only) and agents you make (this browser)', 'Your browser. Messages go to OpenRouter and the model provider', 'You, OpenRouter and the provider. Sporelink has no server'],
   ['Wallet sign-in', 'Your wallet address and the signed sign-in message', 'Privy (the sign-in service), and your browser’s local storage', 'You and Privy. Not saved in this site’s database. Balances are read live from Robinhood Chain'],
   ['Gateway', 'Your OpenRouter key, local keys and a usage log', 'Your own computer (~/.sporelink)', 'You. Requests go to OpenRouter under its own policy'],
 ].map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}

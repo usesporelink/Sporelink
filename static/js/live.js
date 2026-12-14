@@ -17,7 +17,8 @@
   const runtime = typeof window.claude === 'object' && window.claude && typeof window.claude.use === 'function';
   const caps = {};
   const use = (name, ms = 20000) => {
-    if (!runtime) return Promise.resolve(null);
+    // On usesporelink.com there is no Claude runtime: the chat and agents use ai.js (OpenRouter) when connected.
+    if (!runtime) return Promise.resolve(name === 'sample' && window.SLAI && window.SLAI.ready() ? window.SLAI.sample : null);
     if (!caps[name]) {
       caps[name] = Promise.race([Promise.resolve(window.claude.use(name)).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))])
         .then((v) => { if (!v) delete caps[name]; return v; });
@@ -39,6 +40,15 @@
   const today = () => new Date().toISOString().slice(0, 10);
   // shared with net.js (the live network), which loads after this file
   window.SL = { $, $$, ROOT, use, uid, store, toast, why, local, NEEDS_CLAUDE, today, reduce };
+  // where answers come from: Claude in the artifact, or the visitor's OpenRouter account on usesporelink.com
+  const viaOR = () => !runtime && !!window.SLAI;
+  const onWeb = viaOR; // usesporelink.com, where there is no Claude runtime
+  if (onWeb()) {
+    $$('[data-waitlist]').forEach((b) => { b.textContent = 'Follow @usesporelink on X for updates'; });
+    $$('.web-only').forEach((e) => { e.hidden = false; });
+  }
+  const brain = (tier, names) => (viaOR() ? window.SLAI.label(tier) : `Claude · ${names[tier] || names.default || ''}`);
+  window.SL.brain = brain;
 
   // ---------- updates sign-up dialog ----------
   safe('waitlist', () => {
@@ -72,6 +82,7 @@
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-waitlist]'); if (!b) return;
       e.preventDefault();
+      if (onWeb()) { window.open('https://x.com/usesporelink', '_blank', 'noopener'); return; } // no email list on the website
       open((b.dataset.waitlist || 'features').split(' '));
     });
     $$('[data-wl-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
@@ -106,9 +117,23 @@
       const err = document.createElement('p'); err.className = 'lx-err'; err.setAttribute('role', 'alert'); err.hidden = true; f.appendChild(err);
       const say = (m) => { err.textContent = m || ''; err.hidden = !m; };
       const show = (d) => { f.hidden = true; if (done) { done.hidden = false; const ec = $('[data-echo]', done); if (ec) ec.textContent = d.email || ''; } };
+      const web = onWeb();
+      if (web) {
+        // On the website, a submission is a public GitHub issue: no email asked, the GitHub account is the contact.
+        const em = f.elements.email; if (em) { em.required = false; em.closest('label').hidden = true; }
+        const fine = $('.fine', f); if (fine) fine.textContent = 'Opens a GitHub issue in usesporelink/Sporelink with these details, for you to send from your GitHub account. Issues are public, so the team replies there.';
+        $('[type="submit"]', f).textContent = 'Submit on GitHub';
+      }
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); say('');
         if (!f.checkValidity()) { f.reportValidity(); return; }
+        if (web) {
+          const d = Object.fromEntries([...new FormData(f).entries()].map(([k, v]) => [k, String(v).trim().slice(0, 300)]));
+          const q = new URLSearchParams({ title: `Project: ${d.name}`, body: `**Project:** ${d.name}\n**Category:** ${d.cat}\n**Link:** ${d.url}\n\nSubmitted from usesporelink.com/ecosystem.html. Tell us in a line or two what it does.` });
+          window.open(`https://github.com/usesporelink/Sporelink/issues/new?${q}`, '_blank', 'noopener');
+          say(''); toast('Opened a GitHub issue. Send it there to submit your project.');
+          return;
+        }
         const btn = $('[type="submit"]', f); btn.disabled = true;
         try {
           const s = await store();
@@ -129,6 +154,7 @@
   // ---------- streaming text into an element ----------
   const errText = (e) => {
     const c = e && e.code;
+    if (typeof c === 'string' && c.startsWith('or_')) return e.message;
     if (c === 'not_granted') return 'This page is not allowed to use Claude. Allow it when Claude asks, then try again.';
     if (c === 'rate_limited') return 'Claude is busy for this page right now. Wait a minute, then try again.';
     if (e && e.name === 'AbortError') return 'Stopped.';
@@ -146,27 +172,45 @@
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; };
     ta.addEventListener('input', grow);
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
-    use('sample').then((s) => { if (!s) { state.textContent = 'Offline'; hint.textContent = NEEDS_CLAUDE.replace('This works', 'Chat works'); } });
+    const chip = $('.chips span', form);
+    const drawState = () => {
+      if (runtime) return;
+      if (viaOR()) {
+        const on = window.SLAI.ready();
+        state.textContent = on ? 'Live' : 'Connect';
+        if (chip && chip.isConnected && !$('[data-ai-open]', form)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.dataset.aiOpen = ''; chip.replaceWith(b); }
+        const b = $('[data-ai-open]', form); if (b) { b.textContent = on ? window.SLAI.label('default').replace(' · OpenRouter', '') : 'AI settings'; b.title = 'Choose the model or connect OpenRouter'; }
+        hint.textContent = on ? `Ask anything. Answers come from ${window.SLAI.label('default').replace(' · OpenRouter', '')} through your OpenRouter account.` : 'Ask anything. On this website the chat runs through your own OpenRouter account: connect it once, free models cost nothing.';
+        ta.placeholder = on ? 'Message' : 'Message (connect OpenRouter first)';
+      } else { state.textContent = 'Offline'; hint.textContent = NEEDS_CLAUDE.replace('This works', 'Chat works'); }
+    };
+    drawState();
+    document.addEventListener('sl-ai', drawState);
     const send = async (text) => {
       text = text.trim(); if (!text || busy) return;
       const sample = await use('sample');
       hello.hidden = true; conv.hidden = false;
       add('bub', text);
-      if (!sample) { add('ansm muted', NEEDS_CLAUDE.replace('This works', 'Chat works')); return; }
+      if (!sample) {
+        if (viaOR()) { add('ansm muted', 'Connect OpenRouter to get an answer here. Free models cost nothing.'); window.SLAI.open(); }
+        else add('ansm muted', NEEDS_CLAUDE.replace('This works', 'Chat works'));
+        return;
+      }
       busy = true; state.textContent = 'Thinking…';
       msgs.push({ role: 'user', content: text });
       while (msgs.length > 14) msgs.splice(0, 2);
-      const input = msgs.map((m, i) => (i === 0 ? { role: 'user', content: `${SYS}\n\nVisitor: ${m.content}` } : m));
+      const sys = viaOR() ? SYS.replace("running on the visitor's own Claude", 'running on usesporelink.com through the visitor\'s own OpenRouter account (inside Claude it runs on their own Claude)') : SYS;
+      const input = msgs.map((m, i) => (i === 0 ? { role: 'user', content: `${sys}\n\nVisitor: ${m.content}` } : m));
       const ans = add('ansm', '…');
       ctrl = new AbortController();
       try {
         const r = await sample(input, { onText: ({ text: t }) => { ans.textContent = t; conv.scrollTop = conv.scrollHeight; }, signal: ctrl.signal, cache: false, modelTier: 'default' });
         ans.textContent = r.text + (r.truncated ? ' …' : '');
         msgs.push({ role: 'assistant', content: r.text });
-        const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = 'Claude · live'; ans.appendChild(meta);
+        const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = r.label ? `${r.label} · live` : 'Claude · live'; ans.appendChild(meta);
       } catch (e) {
         msgs.pop(); ans.textContent = (e && e.text ? e.text + '\n\n' : '') + errText(e); ans.classList.add('muted');
-      } finally { busy = false; state.textContent = 'Live'; conv.scrollTop = conv.scrollHeight; }
+      } finally { busy = false; state.textContent = 'Live'; drawState(); conv.scrollTop = conv.scrollHeight; }
     };
     form.addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value; ta.value = ''; grow(); send(t); });
     $$('[data-chat-q]', box).forEach((b) => b.addEventListener('click', () => send(b.textContent)));
@@ -201,7 +245,7 @@
       const s = agent && !root.classList.contains('editing') ? agent : read();
       put('name', s.name); put('tpl', (D.tpls[s.tpl] || D.tpls.custom).label); put('job', s.job || 'No job description yet.');
       const src = face(s.avatar); if (src) out('img').forEach((e) => { e.src = src; });
-      put('brain', `Claude · ${D.tiers[s.tier]}`); put('styler', `${D.styles[s.style]}, ${D.tones[s.tone].toLowerCase()}`); put('lengthr', D.lengths[s.length]);
+      put('brain', brain(s.tier, D.tiers)); put('styler', `${D.styles[s.style]}, ${D.tones[s.tone].toLowerCase()}`); put('lengthr', D.lengths[s.length]);
       put('limit', s.limit); put('limitr', `${s.limit} run${s.limit === 1 ? '' : 's'} a day`);
       const used = usedToday(agent);
       put('used', `${used} of ${s.limit} run${s.limit === 1 ? '' : 's'}`);
@@ -247,7 +291,7 @@
     const whereText = async () => {
       put('where', 'Checking…');
       await whereP;
-      put('where', where === 'account' ? 'Your Claude account, in a private space only you can open.' : 'This browser only, because Claude is not available on this page right now. Open it on claude.ai while signed in to save agents to your account.');
+      put('where', where === 'account' ? 'Your Claude account, in a private space only you can open.' : viaOR() ? 'This browser only. Agents you make on usesporelink.com are kept on this device and run through your own OpenRouter account.' : 'This browser only, because Claude is not available on this page right now. Open it on claude.ai while signed in to save agents to your account.');
     };
     const LKEY = 'sl-agents';
     const save = async (a) => {
@@ -292,14 +336,14 @@
         const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
         const t = document.createElement('span'); t.textContent = r.task.length > 80 ? r.task.slice(0, 80) + '…' : r.task;
         const m = document.createElement('small'); m.textContent = new Date(r.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-        b.append(t, m); b.addEventListener('click', () => { output.textContent = r.out; put('runmeta', `Claude · ${D.tiers[r.tier] || ''} · ${(r.ms / 1000).toFixed(1)} s · ${m.textContent}`); });
+        b.append(t, m); b.addEventListener('click', () => { output.textContent = r.out; put('runmeta', `${r.label || `Claude · ${D.tiers[r.tier] || ''}`} · ${(r.ms / 1000).toFixed(1)} s · ${m.textContent}`); });
         li.appendChild(b); histList.appendChild(li);
       });
     };
     const openAgent = (a) => {
       agent = a; fill(a); root.classList.remove('editing'); root.classList.add('live');
       lock(true); nav.hidden = true; panes.forEach((p) => { p.hidden = true; }); $('.lx-tabs', root).hidden = true; $('.lx-tpl', root).hidden = true;
-      con.hidden = false; status('Live'); put('conname', a.name); put('contier', `CLAUDE · ${D.tiers[a.tier].toUpperCase()}`);
+      con.hidden = false; status('Live'); put('conname', a.name); put('contier', brain(a.tier, D.tiers).toUpperCase());
       const last = (a.runs || [])[0];
       output.textContent = last ? last.out : 'Ready. Give it a task below.';
       put('runmeta', last ? `Last run ${new Date(last.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}` : '');
@@ -315,6 +359,7 @@
     };
     const pubState = async () => {
       pubAs = null; pubSay(''); pubForm.hidden = true; pubDraw();
+      pub.hidden = viaOR(); // publishing needs the shared network, which runs inside Claude
       const net = window.SL.net; if (!net || !agent) return;
       const id = agent.id;
       try { const h = await net.state(id); if (agent && agent.id === id) { pubAs = h; pubDraw(); } } catch (e) { /* not readable here */ }
@@ -352,7 +397,11 @@
       if (!task) { toast('Give it a task first'); askTa.focus(); return; }
       if (usedToday(agent) >= agent.limit) { output.textContent = `Daily limit reached: ${agent.limit} run${agent.limit === 1 ? '' : 's'} today. It resets at midnight UTC, or edit the agent to raise the limit.`; return; }
       const sample = await use('sample');
-      if (!sample) { output.textContent = NEEDS_CLAUDE.replace('This works', 'Running agents works'); return; }
+      if (!sample) {
+        if (viaOR()) { output.textContent = 'Connect OpenRouter to run agents on this website. Free models cost nothing; Claude uses your OpenRouter credit.'; window.SLAI.open(); }
+        else output.textContent = NEEDS_CLAUDE.replace('This works', 'Running agents works');
+        return;
+      }
       busy = true; status('Working'); runB.disabled = true; stopB.hidden = false; output.textContent = '…'; put('runmeta', `Working on: ${task.length > 90 ? task.slice(0, 90) + '…' : task}`);
       ctrl = new AbortController(); const t0 = performance.now();
       try {
@@ -361,8 +410,8 @@
         output.textContent = r.text + (r.truncated ? '\n\n[The answer was cut short.]' : '');
         const d = today();
         agent.used = (agent.day === d ? agent.used || 0 : 0) + 1; agent.day = d; agent.updated = Date.now();
-        agent.runs = [{ at: Date.now(), task: task.slice(0, 1000), out: r.text.slice(0, 6000), ms, tier: agent.tier }, ...(agent.runs || [])].slice(0, 8);
-        put('runmeta', `Claude · ${D.tiers[agent.tier]} · ${(ms / 1000).toFixed(1)} s · run ${agent.used} of ${agent.limit} today`);
+        agent.runs = [{ at: Date.now(), task: task.slice(0, 1000), out: r.text.slice(0, 6000), ms, tier: agent.tier, ...(r.label ? { label: r.label } : {}) }, ...(agent.runs || [])].slice(0, 8);
+        put('runmeta', `${r.label || `Claude · ${D.tiers[agent.tier]}`} · ${(ms / 1000).toFixed(1)} s · run ${agent.used} of ${agent.limit} today`);
         try { await save(agent); } catch (e) { toast('The run worked, but it could not be saved'); }
         drawHist(); render();
       } catch (e) {
@@ -371,6 +420,7 @@
     };
 
     // events
+    document.addEventListener('sl-ai', () => { render(); if (agent && root.classList.contains('live')) put('contier', brain(agent.tier, D.tiers).toUpperCase()); });
     tabs.forEach((b) => b.addEventListener('click', () => toStep(+b.dataset.step)));
     next.addEventListener('click', () => toStep(step + 1));
     prev.addEventListener('click', () => show(step - 1));

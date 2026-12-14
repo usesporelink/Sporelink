@@ -1,7 +1,7 @@
 import { mascot, markSVG } from '../art.mjs';
 import { launcher } from './launch.mjs';
 import { HOME_FAQ } from '../data.mjs';
-import { I, u, btn, title, eyebrow, modelsSection, statsBand, labRow, badge, provBadge, faq, cta, esc } from '../ui.mjs';
+import { I, u, btn, title, eyebrow, modelsSection, statsBand, labRow, badge, provBadge, faq, cta, esc, alt } from '../ui.mjs';
 import { MODELS, PROVIDERS, CH, MARKET, usd, ctxFmt, big } from '../real.mjs';
 import { BRAND } from '../data.mjs';
 
@@ -157,7 +157,7 @@ export default [{
     <div class="install" data-install>
       <div class="itabs" role="tablist"><button role="tab" aria-selected="true" data-i="agent">Launch an agent</button><button role="tab" aria-selected="false" data-i="gateway">Gateway</button><button role="tab" aria-selected="false" data-i="desktop">Desktop app</button></div>
       <div class="ipanel" data-ip="agent"><div class="irow"><span>Your own AI agent, live in a minute</span><a class="btn btn-fill" href="#launcher">Launch agent ${I.right}</a></div>
-        <p class="inote">Runs on Claude, right in this page. <a href="${u('launch.html')}">How it works →</a></p></div>
+        <p class="inote">${alt('Runs on Claude, right in this page.', 'Runs right in this page, through your own OpenRouter account.')} <a href="${u('launch.html')}">How it works →</a></p></div>
       <div class="ipanel" data-ip="gateway" hidden><div class="irow"><code>npm install -g ./sporelink-gateway</code><button class="btn btn-fill" type="button" data-dl-cli>Download ${I.dl}</button></div>
         <p class="inote">Your own AI router on port 8377. Free, MIT, one file. <a href="${u('gateway.html')}">How it works →</a></p></div>
       <div class="ipanel" data-ip="desktop" hidden><div class="irow"><span>Sporelink as an app</span><button class="btn btn-fill" type="button" data-install-app>Install app</button></div>
@@ -169,7 +169,7 @@ ${statsBand()}
 ${labRow()}
 <section class="rail sec lx-sec lx-home" id="launcher">
   ${eyebrow('Launch your agent', 'launch.html')}${title('Launch your agent.', 'Live in a minute.')}
-  <p class="lead">Describe a job, give it a face and a daily limit, then run it. Your agent works right here on Claude, it is saved to your account, and one click publishes it to the network.</p>
+  <p class="lead">${alt('Describe a job, give it a face and a daily limit, then run it. Your agent works right here on Claude, it is saved to your account, and one click publishes it to the network.', 'Describe a job, give it a face and a daily limit, then run it. Your agent works right here through your own OpenRouter account, with Claude or a free model, and is kept in this browser.')}</p>
   ${launcher()}
   <p class="page-note lx-more"><a class="link" href="${u('launch.html')}">Templates and FAQ for agents ${I.right}</a></p>
 </section>
@@ -186,7 +186,7 @@ ${modelsSection()}
 <div class="gap rail"></div>
 <section class="rail split flip" id="chat">
   <div class="split-t">${eyebrow('Sporelink Chat', 'desktop.html')}${title('Ask anything,', 'right now.')}
-    <p class="lead">This chat is live. Type a question and the answer streams back from Claude as it is written.</p>
+    <p class="lead">${alt('This chat is live. Type a question and the answer streams back from Claude as it is written.', 'This chat is live. Connect your OpenRouter account once, type a question, and the answer streams back as it is written. Free models cost nothing.')}</p>
     <ul class="feats"><li>${I.chat}Real answers, streamed word by word</li><li>${I.lock}Nothing is saved: the conversation lives in this tab</li><li>${I.laptop}Install the site as a desktop app to keep it one click away</li><li>${I.user}Claude asks you once before this page may use it</li></ul>
     <div class="btns"><a class="btn btn-fill" href="#chat-in">Start chatting</a>${btn('Desktop app', 'desktop.html', 'ghost')}</div></div>
   <div class="split-v"><img class="wash" src="${u('assets/art/panel-reeds.svg')}" alt="">${desktopMock()}</div>

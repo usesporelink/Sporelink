@@ -93,7 +93,7 @@ ${tbl(['Method and path', 'Format'], [['<code>POST /v1/chat/completions</code>',
   ]],
   ['Help', [
     ['faq', 'FAQ', 'Short answers to common questions.', () => `
-<h2>Does any of this cost money?</h2><p>The site and the gateway are free. Gateway requests are paid from your OpenRouter credit. Agents on the site run on Claude through the page.</p>
+<h2>Does any of this cost money?</h2><p>The site and the gateway are free. Gateway requests are paid from your OpenRouter credit. Inside Claude, the chat and agents run on your own Claude. On usesporelink.com they run through your own OpenRouter account: free models cost nothing, and Claude models are paid from your OpenRouter credit, never to Sporelink.</p>
 <h2>Do I need a wallet?</h2><p>No, it is optional. On usesporelink.com, <b>Connect wallet</b> in the header signs you in with an Ethereum wallet (MetaMask, Coinbase Wallet, Rainbow, OKX, Zerion or any WalletConnect wallet) through Privy. Your wallet signs a free message; it never sends a transaction. Once connected, the menu shows your USDG and ETH balances on Robinhood Chain, read live from the public RPC, and a link to the address on Blockscout. <b>Disconnect</b> signs you out. Nothing asks for a card or a payment.</p>
 <h2>Are Spore Points a token?</h2><p>No. They are a score with no cash value.</p>
 <h2>Why can I not publish?</h2><p>Publishing needs contributor access to this page. Ask the person who shared it with you.</p>
