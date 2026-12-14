@@ -196,7 +196,7 @@ ${cta()}`,
   // ---------------- PRIVACY ----------------
   {
     path: 'privacy.html', title: 'Privacy',
-    desc: 'What Sporelink stores, where, and who can read it: the chat, agents, the network, Spore Points, updates emails and the gateway.',
+    desc: 'What Sporelink stores, where, and who can read it: the chat, agents, the network, Spore Points, wallet sign-in, updates emails and the gateway.',
     body: () => `
 ${phero({ eb: 'Privacy', a: 'What is stored,', b: 'where, and who sees it.', lead: 'Every feature, one line each. If it is not in this table, the site does not keep it.', solo: true })}
 ${sec(`<div class="scroll"><table class="table ptab"><thead><tr><th>Feature</th><th>What is kept</th><th>Where</th><th>Who can read it</th></tr></thead><tbody>
@@ -209,6 +209,7 @@ ${[
   ['Online now', 'A random spore name, the page you are on and your account ID', 'Nowhere: live only', 'People with the site open, while you are here'],
   ['Updates emails', 'Your email and the topics you picked', 'This page’s database', 'The page owner only'],
   ['Project submissions', 'Project name, link, category and contact email', 'This page’s database', 'The page owner only'],
+  ['Wallet sign-in', 'Your wallet address and the signed sign-in message', 'Privy (the sign-in service), and your browser’s local storage', 'You and Privy. Not saved in this site’s database. Balances are read live from Robinhood Chain'],
   ['Gateway', 'Your OpenRouter key, local keys and a usage log', 'Your own computer (~/.sporelink)', 'You. Requests go to OpenRouter under its own policy'],
 ].map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}
 </tbody></table></div>

@@ -1,0 +1,175 @@
+// Connect wallet: sign in with a wallet through Privy, on usesporelink.com.
+// The Privy code (assets/js/wallet/, from src/wallet/app.jsx) loads only when someone presses
+// Connect wallet, or when they signed in on an earlier visit. Inside the Claude artifact and on
+// other hosts the button stays hidden. Balances are read from the Robinhood Chain public RPC.
+// Nothing here asks the wallet to send a transaction.
+(() => {
+  const HOSTS = ['usesporelink.com', 'www.usesporelink.com', 'localhost', '127.0.0.1'];
+  if (!HOSTS.includes(location.hostname)) return;
+  const btns = [...document.querySelectorAll('[data-wallet]')];
+  if (!btns.length) return;
+
+  const APP_ID = 'cmxnfhb5501ez0glhzv2pxc5m';
+  const RPC = 'https://rpc.mainnet.chain.robinhood.com';
+  const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
+  const EXPLORER = 'https://robinhoodchain.blockscout.com/address/';
+  const KEY = 'sl-wallet';
+  const JS = new URL('.', document.currentScript.src);
+  const ROOT = new URL(document.body.dataset.root || './', location.href).href;
+  const toast = (m) => (window.slToast ? window.slToast(m) : null);
+  const isAddr = (a) => typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a);
+  const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+  const store = {
+    get: () => { try { const a = localStorage.getItem(KEY); return isAddr(a) ? a : null; } catch (e) { return null; } },
+    set: (a) => { try { if (a) localStorage.setItem(KEY, a); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } },
+  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // state: address is shown at once from the last visit, then confirmed by Privy
+  let address = store.get();
+  let busy = false;
+  let ready = false;
+  let api = null;
+  let loading = null;
+  let wantLogin = false;
+  const waiters = [];
+
+  btns.forEach((b) => { b.hidden = false; });
+  const draw = () => btns.forEach((b) => {
+    const label = b.querySelector('[data-wallet-label]');
+    b.dataset.state = busy ? 'busy' : address ? 'on' : 'off';
+    if (busy) label.textContent = 'Connecting…';
+    else if (address) label.textContent = short(address);
+    else label.innerHTML = 'Connect<span class="wl-x"> wallet</span>';
+    b.title = address ? `Wallet ${address}` : 'Sign in with your wallet';
+  });
+
+  const onChange = (ev) => {
+    if (ev.type === 'error') {
+      busy = false; wantLogin = false; draw();
+      if (!/exited|closed|cancel/i.test(ev.code)) toast('The wallet did not connect. Please try again.');
+      return;
+    }
+    const was = address;
+    ready = ev.ready;
+    if (!ready) return;
+    address = ev.authenticated && isAddr(ev.address) ? ev.address : null;
+    store.set(address);
+    if (address && !was) { busy = false; toast('Wallet connected'); }
+    if (!address && was) closeMenu();
+    if (wantLogin && !ev.authenticated) { wantLogin = false; api.login(); }
+    else if (ev.authenticated) busy = false;
+    draw();
+    while (waiters.length) waiters.shift()(api);
+  };
+
+  const load = () => loading || (loading = import(new URL('wallet/app.js', JS).href).then((m) => {
+    const art = document.querySelector('img[src*="art/m-bandana."]');
+    api = m.mount({ appId: APP_ID, logo: art ? art.src : new URL('../art/m-bandana.webp', JS).href, root: ROOT, onChange });
+    return api;
+  }));
+  const whenReady = () => load().then(() => (ready ? api : new Promise((r) => waiters.push(r))));
+
+  const connect = () => {
+    busy = true; draw();
+    wantLogin = true;
+    load().then(() => { if (ready && wantLogin) { wantLogin = false; api.login(); } }).catch(() => {
+      busy = false; wantLogin = false; loading = null; draw();
+      toast('The wallet sign-in could not load. Check your connection and try again.');
+    });
+  };
+
+  // ---------- the menu of a connected wallet ----------
+  const menu = el('div', 'wmenu');
+  menu.setAttribute('role', 'dialog');
+  menu.setAttribute('aria-label', 'Your wallet');
+  menu.hidden = true;
+  const mAddr = el('code', 'wm-addr');
+  const copy = el('button', 'wm-copy', 'Copy');
+  copy.type = 'button';
+  const top = el('div', 'wm-top');
+  top.append(el('span', 'wm-dot'), mAddr, copy);
+  const rows = el('dl', 'wm-bal');
+  const row = (name) => { const d = el('div'); const v = el('dd', null, '…'); d.append(el('dt', null, name), v); rows.append(d); return v; };
+  const vUsdg = row('USDG');
+  const vEth = row('ETH');
+  const note = el('p', 'wm-note', 'Robinhood Chain, read live from the public RPC.');
+  const explorer = el('a', 'wm-link', 'View on Blockscout ↗');
+  explorer.target = '_blank';
+  explorer.rel = 'noopener';
+  const out = el('button', 'btn btn-ghost btn-sm wm-out', 'Disconnect');
+  out.type = 'button';
+  menu.append(el('div', 'wm-h', 'Your wallet'), top, rows, note, explorer, out);
+  document.body.append(menu);
+
+  let opener = null;
+  const closeMenu = () => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    btns.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    if (opener) opener.focus();
+  };
+
+  const rpc = (method, params) => fetch(RPC, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  }).then((r) => r.json()).then((j) => { if (j.error || typeof j.result !== 'string') throw new Error('rpc'); return BigInt(j.result === '0x' ? '0x0' : j.result); });
+  const units = (v, dec, max) => {
+    const s = v.toString().padStart(dec + 1, '0');
+    const n = Number(`${s.slice(0, -dec)}.${s.slice(-dec)}`);
+    return n.toLocaleString('en-US', { maximumFractionDigits: max, minimumFractionDigits: n > 0 && n < 1 ? Math.min(max, 2) : 0 });
+  };
+  const balances = (a) => {
+    vUsdg.textContent = '…'; vEth.textContent = '…';
+    rpc('eth_call', [{ to: USDG, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
+      .then((v) => { vUsdg.textContent = units(v, 6, 2); }).catch(() => { vUsdg.textContent = 'not available'; });
+    rpc('eth_getBalance', [a, 'latest'])
+      .then((v) => { vEth.textContent = units(v, 18, 6); }).catch(() => { vEth.textContent = 'not available'; });
+  };
+
+  const openMenu = (b) => {
+    opener = b;
+    mAddr.textContent = short(address);
+    mAddr.title = address;
+    explorer.href = EXPLORER + address;
+    balances(address);
+    menu.hidden = false;
+    const nav = document.querySelector('[data-nav]');
+    const r = b.getBoundingClientRect();
+    const inSheet = !!b.closest('[data-sheet]');
+    const topPx = nav ? nav.getBoundingClientRect().bottom + 8 : 70;
+    menu.style.top = `${Math.max(8, topPx)}px`;
+    menu.style.right = inSheet || innerWidth < 640 ? '12px' : `${Math.max(12, innerWidth - r.right)}px`;
+    b.setAttribute('aria-expanded', 'true');
+    copy.focus();
+  };
+
+  copy.addEventListener('click', () => {
+    navigator.clipboard.writeText(address || '').then(() => toast('Address copied'), () => toast('Select the address to copy it'));
+  });
+  out.addEventListener('click', () => {
+    closeMenu();
+    busy = true; draw();
+    whenReady().then((a) => a.logout()).then(() => {
+      address = null; store.set(null); busy = false; draw(); toast('Wallet disconnected');
+    }).catch(() => { busy = false; draw(); toast('Could not disconnect. Please try again.'); });
+  });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && !e.target.closest('[data-wallet]')) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  addEventListener('resize', closeMenu);
+
+  btns.forEach((b) => b.addEventListener('click', () => {
+    if (busy) return;
+    const close = document.querySelector('[data-sheet]:not([hidden]) [data-sheet-close]');
+    if (b.closest('[data-sheet]') && close) close.click();
+    if (address) { if (menu.hidden) openMenu(b); else closeMenu(); }
+    else connect();
+  }));
+
+  draw();
+  // Signed in on an earlier visit: confirm it with Privy in the background.
+  if (address) {
+    const later = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+    later(() => load().catch(() => { /* keep showing the last address; the menu still works */ }));
+  }
+})();

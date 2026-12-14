@@ -170,6 +170,7 @@ export function header() {
     <a class="online" href="${u('network.html')}#online" data-online hidden title="People with this site open right now"><i></i><span data-online-n>1</span> online</a>
     <span class="soc">${socials()}</span>
     <button class="ico theme-btn" data-theme-toggle aria-label="Toggle dark mode"><span class="t-moon">${I.moon}</span><span class="t-sun">${I.sun}</span></button>
+    <button class="btn btn-ghost btn-sm nav-wallet" type="button" data-wallet hidden aria-haspopup="dialog" aria-expanded="false"><i class="wdot"></i><span data-wallet-label>Connect<span class="wl-x"> wallet</span></span></button>
     <a class="btn btn-fill btn-sm nav-cta" href="${u('launch.html')}#launcher">Launch agent</a>
     <button class="ico burger" data-sheet-open aria-label="Open menu" aria-expanded="false">${I.menu}</button>
   </div>
@@ -177,7 +178,7 @@ export function header() {
 <div class="sheet" data-sheet hidden>
   <div class="sheet-top">${logo()}<span class="soc">${socials()}</span><button class="ico theme-btn" data-theme-toggle aria-label="Toggle dark mode"><span class="t-moon">${I.moon}</span><span class="t-sun">${I.sun}</span></button><button class="ico" data-sheet-close aria-label="Close menu">${I.close}</button></div>
   <nav class="sheet-nav">${NAV.map((n) => n.menu ? `<div class="row"><span class="sheet-h">${n.label}</span>${n.menu.map((m) => `<a class="sub-row" href="${u(m.href)}"><b>${m.label}</b><span>${m.sub}</span></a>`).join('')}</div>` : `<a class="row" href="${u(n.href)}">${n.label}${ext(n.ext)}${n.badge ? `<span class="nbadge">${n.badge}</span>` : ''}</a>`).join('')}</nav>
-  <div class="sheet-actions"><a class="btn btn-fill btn-lg" href="${u('launch.html')}#launcher">Launch an agent ${I.right}</a><a class="btn btn-ghost btn-lg" href="${u('gateway.html')}#download">Download the gateway</a></div>
+  <div class="sheet-actions"><a class="btn btn-fill btn-lg" href="${u('launch.html')}#launcher">Launch an agent ${I.right}</a><a class="btn btn-ghost btn-lg" href="${u('gateway.html')}#download">Download the gateway</a><button class="btn btn-ghost btn-lg nav-wallet" type="button" data-wallet hidden aria-haspopup="dialog" aria-expanded="false"><i class="wdot"></i><span data-wallet-label>Connect<span class="wl-x"> wallet</span></span></button></div>
 </div>`;
 }
 
@@ -244,6 +245,7 @@ ${versionsDialog()}
 <script src="${u('assets/js/site.js')}" defer></script>
 <script src="${u('assets/js/live.js')}" defer></script>
 <script src="${u('assets/js/net.js')}" defer></script>
+<script src="${u('assets/js/wallet.js')}" defer></script>
 </body>
 </html>`;
 }

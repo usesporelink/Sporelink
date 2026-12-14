@@ -19,6 +19,10 @@ Served from `static/fonts/`, each under the SIL Open Font License 1.1:
 
 The logos in `static/logos/` come from [lobe-icons](https://github.com/lobehub/lobe-icons) (`@lobehub/icons-static-svg`), MIT License, Copyright (c) LobeHub. Each logo is a trademark of its owner. The site shows a logo only to identify that company's models or inference service in real market data; no endorsement is implied. See [`static/logos/NOTICE.txt`](static/logos/NOTICE.txt).
 
+## Wallet sign-in
+
+The build bundles the wallet sign-in (`src/wallet/app.jsx`) into `dist/assets/js/wallet/`. That bundle is not stored in this repository; `npm install` fetches its packages. It includes Privy's React SDK (`@privy-io/react-auth`, Apache License 2.0), React (MIT), viem (MIT), the WalletConnect and Reown SDKs (WalletConnect Community License) and their dependencies. The build writes the name, version and licence text of every package in the bundle to `dist/assets/js/wallet/LICENSES.txt`, which is served with the site.
+
 ## Data
 
 - Model prices, providers, context windows and uptime: the public [OpenRouter API](https://openrouter.ai/docs), read by `tools/fetch-models.mjs`.
@@ -28,4 +32,4 @@ Each figure is shown with the time it was read.
 
 ## Third parties
 
-Sporelink is independent. It is not affiliated with or endorsed by Anthropic, OpenRouter, Robinhood, Paxos, or any AI lab or provider named or shown on the site.
+Sporelink is independent. It is not affiliated with or endorsed by Anthropic, OpenRouter, Robinhood, Paxos, Privy, or any AI lab or provider named or shown on the site.
