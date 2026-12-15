@@ -1,7 +1,7 @@
 import { mascot, markSVG } from '../art.mjs';
 import { launcher } from './launch.mjs';
 import { HOME_FAQ } from '../data.mjs';
-import { I, u, btn, title, eyebrow, modelsSection, statsBand, labRow, badge, provBadge, faq, cta, esc, alt } from '../ui.mjs';
+import { I, u, btn, title, eyebrow, modelsSection, statsBand, labRow, badge, provBadge, faq, cta, esc, alt, caPill } from '../ui.mjs';
 import { MODELS, PROVIDERS, CH, MARKET, usd, ctxFmt, big } from '../real.mjs';
 import { BRAND } from '../data.mjs';
 
@@ -163,6 +163,7 @@ export default [{
       <div class="ipanel" data-ip="desktop" hidden><div class="irow"><span>Sporelink as an app</span><button class="btn btn-fill" type="button" data-install-app>Install app</button></div>
         <p class="inote"><span data-install-note>${alt('Installs from the Claude desktop app on macOS, Windows and Linux.', 'Installs from Chrome, Edge or Safari, or to your phone’s home screen.')}</span> <a href="${u('desktop.html')}">What it does →</a></p></div>
     </div>
+    ${caPill('ca-hero')}
   </div>
 </section>
 ${statsBand()}

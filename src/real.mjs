@@ -71,6 +71,9 @@ export const CH = {
   gwei: C.gasPriceWei / 1e9, tps: C.tps, since: day(C.genesisTime), hours: C.hours || [], recent: C.recent,
   usdg: C.usdg, usdgUrl: `https://robinhoodchain.blockscout.com/token/${C.usdg.address}`,
 };
+// SPORE, the Sporelink token on Robinhood Chain (name, symbol and supply read from the contract by tools/fetch-chain.py)
+export const SPORE_ADDR = '0xe09b7b82015551f961ad2ea0100409d5e30de3ee';
+export const SPORE = { name: 'Sporelink', symbol: 'SPORE', decimals: 18, ...(C.spore || {}), address: SPORE_ADDR, url: `https://robinhoodchain.blockscout.com/token/${SPORE_ADDR}` };
 export const big = (n) => (n >= 1e9 ? `${+(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${+(n / 1e3).toFixed(1)}K` : Math.round(n).toLocaleString('en-US'));
 
 // one-line source note used under every real figure

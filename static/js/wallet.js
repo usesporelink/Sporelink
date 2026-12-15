@@ -13,6 +13,7 @@
   const APP_ID = 'cmxnfhb5501ez0glhzv2pxc5m';
   const RPC = 'https://rpc.mainnet.chain.robinhood.com';
   const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
+  const SPORE = '0xe09b7b82015551f961ad2ea0100409d5e30de3ee';
   const EXPLORER = 'https://robinhoodchain.blockscout.com/address/';
   const KEY = 'sl-wallet';
   const JS = new URL('.', document.currentScript.src);
@@ -99,6 +100,7 @@
   top.append(el('span', 'wm-dot'), mAddr, copy);
   const rows = el('dl', 'wm-bal');
   const row = (name) => { const d = el('div'); const v = el('dd', null, '…'); d.append(el('dt', null, name), v); rows.append(d); return v; };
+  const vSpore = row('SPORE');
   const vUsdg = row('USDG');
   const vEth = row('ETH');
   const note = el('p', 'wm-note', 'Robinhood Chain, read live from the public RPC.');
@@ -147,7 +149,9 @@
     return n.toLocaleString('en-US', { maximumFractionDigits: max, minimumFractionDigits: n > 0 && n < 1 ? Math.min(max, 2) : 0 });
   };
   const balances = (a) => {
-    vUsdg.textContent = '…'; vEth.textContent = '…';
+    vUsdg.textContent = '…'; vEth.textContent = '…'; vSpore.textContent = '…';
+    rpc('eth_call', [{ to: SPORE, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
+      .then((v) => { vSpore.textContent = units(v, 18, 2); }).catch(() => { vSpore.textContent = 'not available'; });
     rpc('eth_call', [{ to: USDG, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
       .then((v) => { vUsdg.textContent = units(v, 6, 2); }).catch(() => { vUsdg.textContent = 'not available'; });
     rpc('eth_getBalance', [a, 'latest'])

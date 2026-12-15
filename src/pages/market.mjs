@@ -1,6 +1,6 @@
 // Live prices and SporeStats: built from real snapshots (src/real.mjs), never invented.
 import { I, u, esc, title, eyebrow, sec, cta, btn, badge, provBadge, logoMap } from '../ui.mjs';
-import { MODELS, MARKET, PROVIDERS, CH, releases, labsTop, usd, ctxFmt, mono, big, day, sourceNote, modelsForClient, json } from '../real.mjs';
+import { MODELS, MARKET, PROVIDERS, CH, SPORE, releases, labsTop, usd, ctxFmt, mono, big, day, sourceNote, modelsForClient, json } from '../real.mjs';
 import { columns, hbars, tiles, compact } from '../charts.mjs';
 
 const ORGS = labsTop.slice(0, 18).map(([o]) => o).sort();
@@ -132,6 +132,23 @@ const statsPage = {
     </dl><div class="btns" style="margin-top:14px">${btn(`View on explorer ${I.ne}`, CH.usdgUrl, 'ghost')}</div></div>
   </div>
   <p class="srcnote">${sourceNote('chain')}.</p>
+</section>
+
+<section class="rail sec" id="spore">
+  ${eyebrow('SPORE')}${title('SPORE,', 'the Sporelink token.')}
+  <p class="lead" style="max-width:720px">SPORE is the Sporelink token on Robinhood Chain. The figures below are read from its contract. Spore Points are separate: a score for creators with no cash value.</p>
+  <div style="margin-top:28px">${tiles([
+    ['Total supply', `${Math.round(SPORE.totalSupply).toLocaleString('en-US')}`, `${esc(SPORE.symbol)}, read from the contract`],
+    ['Decimals', String(SPORE.decimals), 'ERC-20'],
+    ['Network', 'Robinhood Chain', `chain ID ${CH.id}`],
+    ['Symbol', esc(SPORE.symbol), esc(SPORE.name)],
+  ])}</div>
+  <div class="chartbox" style="margin-top:16px"><h4>Contract</h4><dl class="kv">
+      <div><dt>Token</dt><dd>${esc(SPORE.name)} (${esc(SPORE.symbol)})</dd></div>
+      <div><dt>Address</dt><dd><code class="addr">${SPORE.address}</code><button class="copy" data-copy="${SPORE.address}" aria-label="Copy the SPORE contract address">${I.copy}</button></dd></div>
+      <div><dt>Network</dt><dd>Robinhood Chain mainnet, chain ID ${CH.id}</dd></div>
+    </dl><div class="btns" style="margin-top:14px">${btn(`View on explorer ${I.ne}`, SPORE.url, 'ghost')}</div></div>
+  <p class="srcnote">${sourceNote('chain')}. Nothing on this site sells SPORE, and nothing here is financial advice.</p>
 </section>
 ${cta()}`,
 };

@@ -186,7 +186,7 @@ ${sec(`${head('The rules', 'Simple,', 'and checkable.')}
 </section>
 
 ${faq([
-  ['Are Spore Points a token?', 'No. They are a number on this leaderboard, with no cash value. They cannot be bought, sold, transferred or exchanged for anything.'],
+  ['Are Spore Points a token?', 'No. They are a number on this leaderboard, with no cash value. They cannot be bought, sold, transferred or exchanged for anything, and they are separate from SPORE, the Sporelink token.'],
   ['How is gaming prevented?', alt('Each person counts once per agent per day, your own runs never count, and recording a run needs contributor access to this page. The page owner can remove agents or records that abuse the rules.', 'Each person counts once per agent per day, your own runs never count, and recording a run needs a wallet sign-in. The database lets each account write only its own run record, and the Sporelink team can remove agents or records that abuse the rules.')],
   ['Can I see the raw data?', 'Yes. Every run record is readable by anyone with the page: which account ran which agent on which day. The leaderboard is computed from exactly that, in your browser.'],
 ])}

@@ -1,7 +1,7 @@
 // Layout and shared components. Every href passed around is site-root relative
 // ("network.html", "docs/quickstart.html"); `u()` turns it into a page-relative link.
 import { BRAND, NAV, FOOTER, LABS, X_HANDLE, X_URL, GH_URL, SITE_URL, NOINDEX } from './data.mjs';
-import { LANES, MARKET, CH, ORG_OF, labsTop, mono, usd, ctxFmt, pick, sourceNote } from './real.mjs';
+import { LANES, MARKET, CH, ORG_OF, labsTop, mono, usd, ctxFmt, pick, sourceNote, SPORE } from './real.mjs';
 import { labLogo, provLogo, toolLogo } from './logos.mjs';
 import { markSVG } from './art.mjs';
 
@@ -185,12 +185,16 @@ export function header() {
 </div>`;
 }
 
+// SPORE contract address with copy and explorer buttons
+export const caPill = (cls = '') => `<div class="ca ${cls}"><span class="ca-k">$${SPORE.symbol}</span><span class="ca-l">CA</span><code class="ca-a" title="${SPORE.address}"><span class="ca-full">${SPORE.address}</span><span class="ca-short">${SPORE.address.slice(0, 8)}…${SPORE.address.slice(-6)}</span></code><button class="copy ca-c" type="button" data-copy="${SPORE.address}" aria-label="Copy the ${SPORE.symbol} contract address">${I.copy}</button><a class="ca-x" href="${SPORE.url}" target="_blank" rel="noopener" aria-label="${SPORE.symbol} on Blockscout">${I.ne}</a></div>`;
+
 export function footer() {
   return `<footer class="foot">
   <div class="rail foot-grid">
     <div class="foot-brand">${logo()}<p>The open intelligence network.</p></div>
     ${FOOTER.map((c) => `<div class="foot-col"><h4>${c.title}</h4>${c.links.map(([l, h, e]) => `<a href="${u(h)}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}${ext(e)}</a>`).join('')}</div>`).join('')}
   </div>
+  <div class="rail foot-ca"><span>${SPORE.symbol} on Robinhood Chain</span>${caPill('ca-sm')}</div>
   <div class="rail foot-bar"><span>© 2026 ${BRAND}</span><span class="foot-r">${socials()}<span class="seg" role="group" aria-label="Theme"><button data-set-theme="light" aria-label="Light theme">${I.sun}</button><button data-set-theme="dark" aria-label="Dark theme">${I.moon}</button></span></span></div>
   <div class="foot-art" aria-hidden="true"><img class="day" src="${u('assets/art/valley-day.svg')}" alt="" loading="lazy"><img class="night" src="${u('assets/art/valley-night.svg')}" alt="" loading="lazy"><img class="foot-m m1" src="${u('assets/art/m-bandana.svg')}" alt=""><img class="foot-m m2" src="${u('assets/art/m-sleepy.svg')}" alt=""><img class="foot-m m3" src="${u('assets/art/m-ochre.svg')}" alt=""></div>
 </footer>`;

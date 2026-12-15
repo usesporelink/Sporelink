@@ -14,6 +14,7 @@ import time
 
 RPC = 'https://rpc.mainnet.chain.robinhood.com'
 USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168'
+SPORE = '0xe09b7b82015551f961ad2ea0100409d5e30de3ee'  # the Sporelink token
 TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 
 
@@ -48,8 +49,8 @@ def blocks(numbers):
     return sorted([b for b in res if b], key=lambda b: int(b['number'], 16))
 
 
-def ecall(data):
-    return one('eth_call', [{'to': USDG, 'data': data}, 'latest'])
+def ecall(data, to=USDG):
+    return one('eth_call', [{'to': to, 'data': data}, 'latest'])
 
 
 def dstr(h):
@@ -84,6 +85,10 @@ for h in range(24, 0, -1):
 usdg = {'address': USDG, 'symbol': dstr(ecall('0x95d89b41')), 'name': dstr(ecall('0x06fdde03')), 'decimals': int(ecall('0x313ce567'), 16)}
 usdg['totalSupply'] = int(ecall('0x18160ddd'), 16) / 10 ** usdg['decimals']
 
+# SPORE, the Sporelink token: name, symbol, decimals and total supply, read from its contract
+spore = {'address': SPORE, 'symbol': dstr(ecall('0x95d89b41', SPORE)), 'name': dstr(ecall('0x06fdde03', SPORE)), 'decimals': int(ecall('0x313ce567', SPORE), 16)}
+spore['totalSupply'] = int(ecall('0x18160ddd', SPORE), 16) / 10 ** spore['decimals']
+
 # every USDG transfer in the last hour, in 5-minute buckets (the RPC caps one query at 10,000 logs)
 win = round(300 / avg)
 buckets, senders, receivers, biggest = [], set(), set(), 0
@@ -109,7 +114,7 @@ snap = {
     'baseFeeWei': int(recent[-1].get('baseFeePerGas', '0x0'), 16), 'avgBlockSec': round(avg, 4),
     'recentBlocks': len(recent), 'recentTx': sum(txs), 'recentSpanSec': span, 'userTx': user_tx,
     'tps': round(user_tx / max(span, 1), 2), 'genesisTime': ts(genesis) if genesis else None,
-    'hours': hours, 'usdg': usdg,
+    'hours': hours, 'usdg': usdg, 'spore': spore,
     'recent': [{'n': int(b['number'], 16), 't': ts(b), 'tx': len(b['transactions']), 'gas': int(b['gasUsed'], 16)} for b in recent[-60:]],
 }
 path = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'chain.json'
