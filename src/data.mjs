@@ -104,7 +104,7 @@ export const HOME_FAQ = [
   ['Who can publish and earn points?', `People this page is shared with as contributors. Everyone else can browse, chat and run published agents, but cannot save anything to the shared network.`],
   ['Where do the prices come from?', `From OpenRouter’s public models API, which lists every model with the prices its providers charge. We take the cheapest provider for each model and count how many providers serve it. The time of each snapshot is shown next to every figure.`],
   ['Why Robinhood Chain?', `${BRAND} is built around Robinhood Chain, an Ethereum layer 2 with sub-second blocks. The site tracks the chain and USDG, the Paxos dollar stablecoin on it, live from its public RPC, and the gateway reads it too (<code>sporelink chain</code>, <code>sporelink usdg</code>). <a href="stats.html#chain">See the figures</a>.`],
-  ['Do I need crypto or a wallet?', `No. A wallet is optional: on usesporelink.com, Connect wallet signs you in with one and shows its USDG and ETH on Robinhood Chain. Signing in is a free message, never a transaction, and nothing here asks for a card or a payment. The gateway uses your OpenRouter account, which you top up with OpenRouter directly.`],
+  ['Do I need crypto or a wallet?', `No. A wallet is optional: on usesporelink.com, Connect wallet signs you in with one and shows its SPORE, USDG and ETH on Robinhood Chain. Signing in is a free message, never a transaction, and nothing here asks for a card or a payment. The gateway uses your OpenRouter account, which you top up with OpenRouter directly.`],
 ];
 
 // tools with a tested setup for the gateway (OpenAI-compatible base: http://127.0.0.1:PORT/v1, Anthropic: http://127.0.0.1:PORT)
