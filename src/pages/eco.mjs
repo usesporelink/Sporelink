@@ -1,7 +1,7 @@
 // Ecosystem directory, integration guides for the gateway, and the get-started page.
 import { INTEGRATIONS, INT_GROUPS, BRAND, PORT } from '../data.mjs';
 import { MARKET } from '../real.mjs';
-import { I, u, btn, title, eyebrow, cta, phero, sec, cardx, code, mascotImg, toolBadge, esc } from '../ui.mjs';
+import { I, u, btn, title, eyebrow, cta, phero, sec, cardx, code, mascotImg, toolBadge, esc, alt } from '../ui.mjs';
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -49,8 +49,8 @@ ${phero({ eb: 'Ecosystem', a: 'The Sporelink', b: 'ecosystem.', lead: 'Every par
 ${sec(`${eyebrow('Directory')}${title('What you can use,', 'today.')}
 <div class="filters" data-filters="#eco-list">${['all', 'On the site', 'On your computer', 'Data'].map((c, i) => `<button class="chipb${i ? '' : ' on'}" data-f="${c === 'all' ? 'all' : slugify(c)}">${c === 'all' ? 'All' : c}</button>`).join('')}</div>
 <div class="grid3" id="eco-list">${[
-  ['Live network', 'Who is online, every published agent, and runs on your own Claude.', 'On the site', 'network.html'],
-  ['Agent launcher', 'Build an agent with a job and a daily limit, run it on Claude and keep it in your account.', 'On the site', 'launch.html'],
+  ['Live network', `Who is online, every published agent, and runs ${alt('on your own Claude', 'through your own OpenRouter account')}.`, 'On the site', 'network.html'],
+  ['Agent launcher', `Build an agent with a job and a daily limit, run it ${alt('on Claude', 'with Claude or a free model')} and keep it in your account.`, 'On the site', 'launch.html'],
   ['Publishing and Spore Points', 'Share your agents and earn a point for every person who runs one, every day.', 'On the site', 'publish.html'],
   ['Groves', 'Teams of creators with a shared name and a combined score.', 'On the site', 'grove.html'],
   ['Sporelink chat', 'Ask anything and get a streamed answer from Claude.', 'On the site', 'index.html#chat'],
@@ -85,7 +85,7 @@ ${cta()}`,
   <div class="art"><img class="wash" src="${u('assets/art/scene-meadow.svg')}" alt="">${mascotImg('bandana', 'left:14%;bottom:4%;width:26%')}${mascotImg('glasses', 'right:16%;bottom:8%;width:22%')}</div>
   ${title('Get started.', 'Pick one, it all works now.', 'h1')}
   <ol class="gs-list">
-    <li><a href="${u('launch.html')}#launcher"><span class="ic">${I.spark}</span><span><b>Launch an agent</b><small>Give it a job and a daily limit, and it runs right away on Claude.</small></span>${I.right}</a></li>
+    <li><a href="${u('launch.html')}#launcher"><span class="ic">${I.spark}</span><span><b>Launch an agent</b><small>Give it a job and a daily limit, and it runs right away ${alt('on Claude', 'with Claude or a free model')}.</small></span>${I.right}</a></li>
     <li><a href="${u('network.html')}#agents"><span class="ic">${I.user}</span><span><b>Run someone’s agent</b><small>Browse what people published and give one a task.</small></span>${I.right}</a></li>
     <li><a href="${u('gateway.html')}#download"><span class="ic">${I.route}</span><span><b>Run your own AI router</b><small>Download the gateway: ${MARKET.models} models, one local endpoint, your OpenRouter key.</small></span>${I.right}</a></li>
     <li><a href="${u('index.html')}#chat"><span class="ic">${I.chat}</span><span><b>Ask anything</b><small>Chat with Claude, live, on the home page.</small></span>${I.right}</a></li>

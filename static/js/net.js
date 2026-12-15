@@ -573,7 +573,43 @@
   });
 
   // ---------- desktop app: install, icon, gateway panel ----------
+  // On usesporelink.com the site installs from the browser itself (manifest.webmanifest): Chrome and Edge
+  // offer a one-click prompt (caught early in the page head as window.slInstall), Safari and phones
+  // have their own menu steps, which the button shows.
+  const webInstall = () => {
+    const btns = $$('[data-install-app]'), notes = $$('[data-install-note]');
+    const ua = navigator.userAgent;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/.test(ua);
+    const firefox = /Firefox\//.test(ua);
+    const safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS|FxiOS|EdgiOS|Edg\//.test(ua);
+    const note = (t) => notes.forEach((n) => { n.textContent = t; });
+    const READY = 'Installs in one click, with its own window and icon.';
+    const how = () => (ios ? 'On iPhone and iPad: tap Share, then Add to Home Screen.'
+      : safari ? 'In Safari: choose File, then Add to Dock.'
+        : firefox ? 'Firefox cannot install sites as apps. Open this page in Chrome, Edge or Safari.'
+          : android ? 'Open the browser menu and choose Install app or Add to Home screen.'
+            : 'Use the install icon at the right of the address bar, or Install Sporelink in the browser menu. If neither is there, it is probably installed already.');
+    if (standalone) { btns.forEach((b) => { b.disabled = true; b.textContent = 'Installed'; }); note('You are in the Sporelink app.'); return; }
+    if (window.slInstall) note(READY); else if (ios || safari || firefox) note(how());
+    document.addEventListener('sl-install', () => note(READY));
+    addEventListener('appinstalled', () => { window.slInstall = null; note('Sporelink is installed. Open it from your apps.'); toast('Sporelink is installed'); });
+    btns.forEach((b) => b.addEventListener('click', async () => {
+      const e = window.slInstall;
+      if (!e) { note(how()); toast(how()); return; }
+      window.slInstall = null;
+      try {
+        await e.prompt();
+        const c = await e.userChoice;
+        if (c && c.outcome === 'accepted') toast('Installing Sporelink as an app');
+        else note('Not installed. You can install it later from this button or the browser menu.');
+      } catch (er) { note(how()); toast(how()); }
+    }));
+  };
+
   safe('desktop', async () => {
+    if (WEB) { webInstall(); return; }
     const installBtns = $$('[data-install-app]'), panel = $('[data-gw-panel]');
     const desktop = await use('desktop');
     const notes = $$('[data-install-note]');

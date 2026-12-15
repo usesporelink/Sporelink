@@ -16,7 +16,7 @@ export const NAV = [
   { label: 'Network', href: 'network.html', badge: 'Live' },
   {
     label: 'Agents', menu: [
-      { label: 'Launch an agent', sub: 'Build one in a minute and run it on Claude', href: 'launch.html' },
+      { label: 'Launch an agent', sub: 'Build one in a minute and run it right away', href: 'launch.html' },
       { label: 'Publish an agent', sub: 'Share it with the network and earn Spore Points', href: 'publish.html' },
       { label: 'Groves', sub: 'Teams of creators who publish together', href: 'grove.html' },
       { label: 'Spore Points', sub: 'The live leaderboard', href: 'points.html' },

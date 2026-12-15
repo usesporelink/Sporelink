@@ -1,6 +1,7 @@
 -- Sporelink network on usesporelink.com: the database.
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run.
 -- Running it again is safe: it only creates what is missing and resets the rules.
+-- Owners who may moderate the network are added with owners.sql, after this file.
 --
 -- One table holds small JSON documents, addressed by path, the same shape the network uses
 -- inside Claude:

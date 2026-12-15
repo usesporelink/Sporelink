@@ -105,7 +105,7 @@ const steps = [
   ['Describe it', 'Give your agent a name, a job and a face. Start from a template or from scratch.'],
   ['Choose its brain', 'Fast, Balanced or Deep thinking, an answer style and a tone. Every run is answered by Claude.'],
   ['Set hard limits', 'Runs per day and answer length. When the limit is reached, the agent stops until midnight UTC.'],
-  ['Launch, run, publish', 'It is saved to your Claude account, privately, and does its first task straight away. Publish it when you want others to use it.'],
+  ['Launch, run, publish', alt('It is saved to your Claude account, privately, and does its first task straight away. Publish it when you want others to use it.', 'It is saved in this browser, or privately in your Sporelink account once you sign in with your wallet, and does its first task straight away. Publish it when you want others to use it.')],
 ];
 
 const TIERN = Object.fromEntries(TIERS.map(([k, n]) => [k, n]));
@@ -118,7 +118,7 @@ const intg = ['langchain-python', 'vercel-ai-sdk', 'codex', 'curl'].map((s) => {
 
 export default [{
   path: 'launch.html', title: 'Launch your agent',
-  desc: 'Launch an AI agent in a minute: give it a job, a face and hard daily limits, and it runs right away on Claude. Saved privately to your account.',
+  desc: 'Launch an AI agent in a minute: give it a job, a face and hard daily limits, and it runs right away. Publish it to the network when you are ready.',
   body: () => `
 ${phero({ eb: 'Launch your agent', a: 'Launch your agent.', b: 'Live in a minute.', lead: alt('Describe a job, choose how hard it should think and set a daily limit. Your agent runs right here on Claude, it is saved privately to your account, and one click publishes it to the network.', 'Describe a job, choose how hard it should think and set a daily limit. Your agent runs right here through your own OpenRouter account, with Claude or a free model. Sign in with your wallet to keep it in your account and publish it to the network.'), btns: `${btn(`Open the launcher ${I.right}`, '#launcher')}${btn('Agent docs', 'docs/agents.html', 'ghost')}`, art: 'scene-night.svg', side: heroArt })}
 
@@ -135,7 +135,7 @@ ${sec(`${head('Templates', 'Start from an agent', 'that already works.', 'Each t
 
 ${sec(`${head('What you get', 'Everything here', 'works today.')}
 <div class="grid3" style="margin-top:44px">
-${cardx({ ic: 'spark', t: 'Runs now', p: 'Launch an agent and it answers on Claude straight away, streamed as it writes.', meta: 'Live' })}
+${cardx({ ic: 'spark', t: 'Runs now', p: 'Launch an agent and it answers straight away, streamed as it writes.', meta: 'Live' })}
 ${cardx({ ic: 'lock', t: 'Hard daily limits', p: 'Each agent has a run limit it cannot pass. The count resets at midnight UTC.', meta: 'Live' })}
 ${cardx({ ic: 'user', t: 'Private to you', p: alt('Agents and their runs are saved under your own account. Nobody else can open them, the site owner included.', 'Agents and their runs are kept in this browser, or under your own account once you sign in with your wallet. Nobody else can open them through the site.'), meta: 'Live' })}
 ${cardx({ ic: 'grid', t: 'Publish in one click', p: 'Share an agent with the network. Anyone can run it on their own Claude; your runs stay private.', meta: 'Live', href: 'publish.html', go: 'Publishing' })}
@@ -149,12 +149,12 @@ ${cardx({ ic: 'plug', t: 'Agents in your code', p: 'Building agents in Python or
 </section>
 
 ${faq([
-  ['What does “launch” actually do?', 'It saves your agent (its name, job, face and limits) to your Claude account and runs its first task on Claude. Afterwards you can give it new tasks from the same box, and see its recent runs.'],
+  ['What does “launch” actually do?', alt('It saves your agent (its name, job, face and limits) to your Claude account and runs its first task on Claude. Afterwards you can give it new tasks from the same box, and see its recent runs.', 'It saves your agent (its name, job, face and limits) in this browser, or in your Sporelink account when you are signed in with your wallet, and runs its first task through your OpenRouter account. Afterwards you can give it new tasks from the same box, and see its recent runs.')],
   ['Which AI answers?', alt('Claude, through the page you are on. Fast, Balanced and Deep choose how much thinking it does. Claude asks you once before this page may use it.', 'On usesporelink.com, the model you pick in the AI settings, through your own OpenRouter account: Claude Haiku, Sonnet or Opus for Fast, Balanced and Deep, or a free model. Inside Claude, it is your own Claude.')],
   ['Who can see my agents?', alt('Only you. They are stored in a private part of this page’s database tied to your account. If Claude cannot save there, the agent is kept in this browser instead, and the launcher says so.', 'Only you. They are kept in this browser, or once you sign in with your wallet, in a private part of the network’s database tied to your account. Published copies are public; your runs and answers never are.')],
   ['Does it cost anything?', alt('No. Nothing on this page asks for money, a card or a wallet. The daily limit exists to keep each agent’s work in bounds.', 'Not to Sporelink. Free models cost nothing. Claude models are paid from your own OpenRouter credit, and the key this site gets can spend at most $5 unless you change that. The daily limit keeps each agent’s work in bounds.')],
   ['Can it browse the web or use tools?', 'No. It works from Claude’s own knowledge and says when something may be out of date. Paste the material in your task when it needs a source.'],
-  ['What does publishing share?', 'The agent’s name, job, face and settings, under a handle you choose. Never your tasks or its answers. Publishing needs contributor access to this page. <a href="publish.html">More on publishing</a>.'],
+  ['What does publishing share?', `The agent’s name, job, face and settings, under a handle you choose. Never your tasks or its answers. ${alt('Publishing needs contributor access to this page.', 'Publishing needs a wallet sign-in: a free signed message, never a transaction.')} <a href="publish.html">More on publishing</a>.`],
 ])}
 
 <section class="cta-wrap rail"><div class="cta"><canvas class="dots-canvas" data-dots="cta"></canvas><div class="cta-in">

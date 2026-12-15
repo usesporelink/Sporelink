@@ -161,7 +161,7 @@ export default [{
       <div class="ipanel" data-ip="gateway" hidden><div class="irow"><code>npm install -g ./sporelink-gateway</code><button class="btn btn-fill" type="button" data-dl-cli>Download ${I.dl}</button></div>
         <p class="inote">Your own AI router on port 8377. Free, MIT, one file. <a href="${u('gateway.html')}">How it works →</a></p></div>
       <div class="ipanel" data-ip="desktop" hidden><div class="irow"><span>Sporelink as an app</span><button class="btn btn-fill" type="button" data-install-app>Install app</button></div>
-        <p class="inote" data-install-note>Installs from the Claude desktop app on macOS, Windows and Linux. <a href="${u('desktop.html')}">What it does →</a></p></div>
+        <p class="inote"><span data-install-note>${alt('Installs from the Claude desktop app on macOS, Windows and Linux.', 'Installs from Chrome, Edge or Safari, or to your phone’s home screen.')}</span> <a href="${u('desktop.html')}">What it does →</a></p></div>
     </div>
   </div>
 </section>

@@ -146,7 +146,7 @@ export const terminal = (lines, head = `Connected Localhost:8377`) => `<div clas
 export function cta() {
   return `<section class="cta-wrap rail"><div class="cta"><canvas class="dots-canvas" data-dots="cta"></canvas><div class="cta-in">
     <h2 class="title"><span>Launch an agent,</span> <span class="sub">right now.</span></h2>
-    <p>Build it in a minute, run it on Claude, publish it to the network. Or run your own AI router with the ${BRAND} Gateway.</p>
+    <p>Build it in a minute, run it ${alt('on Claude', 'with Claude or a free model')}, publish it to the network. Or run your own AI router with the ${BRAND} Gateway.</p>
     <div class="row-c"><a class="btn btn-fill" href="${u('launch.html')}#launcher">Launch an agent</a><a class="link" href="${u('gateway.html')}#download">Download the gateway ${I.right}</a></div>
   </div></div></section>`;
 }
@@ -220,7 +220,7 @@ export function page({ title: t, desc, body, depth = 0, bodyClass = '', banner =
   setDepth(depth);
   const full = t ? `${t} | ${BRAND}` : `${BRAND} | The open intelligence network`;
   const rendered = typeof body === 'function' ? body() : body;
-  const description = desc || `${BRAND} is the open intelligence network: launch an AI agent, publish it, and let anyone run it on their own Claude.`;
+  const description = desc || `${BRAND} is the open intelligence network: launch an AI agent, publish it, and let anyone run it.`;
   const url = SITE_URL + (path === 'index.html' ? '' : path);
   setDepth(depth);
   return `<!DOCTYPE html>
@@ -248,6 +248,9 @@ ${NOINDEX.includes(path) ? '<meta name="robots" content="noindex">' : `<link rel
 <meta name="theme-color" content="#d9efea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1a18" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="${u('assets/art/favicon.svg')}">
+<link rel="apple-touch-icon" href="${u('assets/brand/apple-touch-icon.png')}">
+<meta name="apple-mobile-web-app-title" content="${BRAND}">
+<script>/* usesporelink.com installs as an app from the browser: the manifest, and the install prompt kept for the Install app button */if(/(^|\.)usesporelink\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){var sl_m=document.createElement('link');sl_m.rel='manifest';sl_m.href='/manifest.webmanifest';document.head.appendChild(sl_m);addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.slInstall=e;document.dispatchEvent(new Event('sl-install'));});}</script>
 <link rel="preload" href="${u('assets/fonts/geist-pixel.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('assets/css/site.css')}">
 <script>try{var t=localStorage.getItem('sl-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.mode='dark';}catch(e){}document.documentElement.classList.add('js');</script>

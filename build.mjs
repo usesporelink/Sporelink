@@ -197,7 +197,23 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs')).sort()) {
 const today = new Date().toISOString().slice(0, 10);
 listed.sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${SITE_URL}${p === 'index.html' ? '' : p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin.html\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
+// the web app manifest: on usesporelink.com the site installs as an app from the browser (see ui.mjs head)
+fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
+  id: '/', name: 'Sporelink', short_name: 'Sporelink',
+  description: 'The open intelligence network: launch AI agents, publish them and run other people’s.',
+  start_url: '/', scope: '/', display: 'standalone', background_color: '#0c1a18', theme_color: '#0c1a18',
+  icons: [
+    { src: 'assets/brand/app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'assets/brand/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'assets/brand/app-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+  shortcuts: [
+    { name: 'Launch an agent', url: '/launch.html#launcher' },
+    { name: 'The live network', url: '/network.html' },
+    { name: 'Live prices', url: '/prices.html' },
+  ],
+}, null, 2) + '\n');
+fs.writeFileSync(path.join(OUT, 'robots.txt'),`User-agent: *\nDisallow: /admin.html\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 // ---------- share thumbnail: the home hero at 1200x630, cached in .cache/thumb.png (node build.mjs --thumb to redo) ----------
 {
   const cached = path.join(ROOT, '.cache', 'thumb.png');

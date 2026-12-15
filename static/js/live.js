@@ -228,7 +228,7 @@
       busy = true; state.textContent = 'Thinking…';
       msgs.push({ role: 'user', content: text });
       while (msgs.length > 14) msgs.splice(0, 2);
-      const sys = viaOR() ? SYS.replace("running on the visitor's own Claude", 'running on usesporelink.com through the visitor\'s own OpenRouter account (inside Claude it runs on their own Claude)').replace('anyone with the page open can run them with their own Claude', 'anyone can run them, on usesporelink.com through their own OpenRouter account (creators sign in with a crypto wallet to publish; the wallet only signs a free message)') : SYS;
+      const sys = viaOR() ? SYS.replace("running on the visitor's own Claude", 'running on usesporelink.com through the visitor\'s own OpenRouter account (inside Claude it runs on their own Claude)').replace('anyone with the page open can run them with their own Claude', 'anyone can run them, on usesporelink.com through their own OpenRouter account (creators sign in with a crypto wallet to publish; the wallet only signs a free message)').replace('a desktop app, installed from the Claude desktop app, with a control panel for the gateway', 'the site installs as an app from Chrome, Edge or Safari, or to a phone home screen (installed from the Claude desktop app it also gets a control panel for the gateway)') : SYS;
       const input = msgs.map((m, i) => (i === 0 ? { role: 'user', content: `${sys}\n\nVisitor: ${m.content}` } : m));
       const ans = add('ansm', '…');
       ctrl = new AbortController();

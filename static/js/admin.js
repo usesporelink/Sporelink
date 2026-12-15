@@ -10,6 +10,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const str = (v, n = 300) => (v == null ? '' : String(typeof v === 'object' ? JSON.stringify(v) : v)).slice(0, n);
   const data = { waitlist: [], projects: [], creators: [], groves: [], runs: [] };
   let db = null, tab = 'waitlist';
+  // on usesporelink.com there are no sign-ups or submissions to read: only the network
+  const WEB = !SL.runtime && !!window.SLNET;
+  const COLS = WEB ? ['creators', 'groves', 'runs'] : Object.keys(data);
+  if (WEB) {
+    ['waitlist', 'projects'].forEach((k) => { const b = $(`[data-adm="${k}"]`, root); if (b) b.hidden = true; });
+    tab = 'creators';
+    $$('[data-adm]', root).forEach((x) => x.classList.toggle('on', x.dataset.adm === tab));
+  }
   // one row per record; each view names its columns and what a removal takes away
   const VIEWS = {
     waitlist: { cols: ['Email', 'Topics', 'Signed up', 'Account'], row: (d) => [d.email, (d.lists || []).join(' '), when(d.at), d.id], path: (d) => [`waitlist/${d.id}`] },
@@ -24,12 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
     runs: { cols: ['Runner', 'Records', 'Latest', 'Updated'], row: (d) => [d.id, (d.log || []).length, (d.log || []).slice(-1)[0] || '', when(d.updated)], path: (d) => [`runs/${d.id}`] },
   };
   const rowsOf = (k) => (VIEWS[k].rows ? VIEWS[k].rows() : data[k]);
+  // the website's database says when its rules refused (updateExisting / deleteExisting)
   const takeAway = async (path, aid) => {
+    const ref = db.doc(path);
     if (aid) {
-      const s = await db.doc(path).get(); if (!s.exists) return;
+      const s = await ref.get(); if (!s.exists) return;
       const d = { ...s.data(), agents: { ...(s.data().agents || {}) } }; delete d.agents[aid];
-      await db.doc(path).set(d);
-    } else await db.doc(path).delete();
+      await (ref.updateExisting ? ref.updateExisting(d) : ref.set(d));
+    } else await (ref.deleteExisting ? ref.deleteExisting() : ref.delete());
   };
   const draw = () => {
     const v = VIEWS[tab], rows = rowsOf(tab);
@@ -49,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Click again'; setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 4000); return; }
         b.disabled = true;
         try { const [path, aid] = v.path(r); await takeAway(path, aid); toast('Removed'); }
-        catch (e) { toast(`Could not remove it: ${str(e && (e.code || e.message), 80)}`); b.disabled = false; }
+        catch (e) { toast(e && e.user ? `Could not remove it: ${e.message}` : `Could not remove it: ${str(e && (e.code || e.message), 80)}`); b.disabled = false; }
       });
       tr.insertCell().appendChild(b);
     });
@@ -60,18 +70,43 @@ document.addEventListener('DOMContentLoaded', () => {
     // a leading = + - @ would make a spreadsheet run the cell as a formula
     const cell = (c) => { let s = str(c, 5000); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const text = [v.cols, ...rows.map(v.row)].map((r) => r.map(cell).join(',')).join('\n');
+    const filename = `sporelink-${tab}-${new Date().toISOString().slice(0, 10)}.csv`;
     const dl = await use('downloads');
+    if (!dl && WEB) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = filename;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      return;
+    }
     if (!dl) { toast('Saving files is not available in this view.'); return; }
-    try { await dl.save({ filename: `sporelink-${tab}-${new Date().toISOString().slice(0, 10)}.csv`, data: text }); } catch (e) { if (!e || e.code !== 'declined') toast('Could not save the file.'); }
+    try { await dl.save({ filename, data: text }); } catch (e) { if (!e || e.code !== 'declined') toast('Could not save the file.'); }
   });
   (async () => {
     const user = await use('user');
-    if (!user) { msg.textContent = 'Owner tools work inside Claude: open this page on claude.ai while signed in.'; return; }
+    if (!user) {
+      if (WEB) { msg.textContent = 'Sign in with a wallet that is listed as an owner of the Sporelink network.'; $('[data-admin-signin]', root).hidden = false; return; }
+      msg.textContent = 'Owner tools work inside Claude: open this page on claude.ai while signed in.'; return;
+    }
     let owner = false; try { owner = await user.isOwner(); } catch (e) { owner = false; }
+    if (!owner && WEB) {
+      msg.textContent = 'This wallet is not an owner of the Sporelink network yet.';
+      const id = String((await user.id().catch(() => '')) || '');
+      const setup = $('[data-admin-setup]', root), pre = $('[data-admin-sql]', setup);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return;
+      $('[data-admin-uid]', setup).textContent = id;
+      pre.textContent = pre.textContent.replace("'ACCOUNT-ID'", `'${id}'`);
+      setup.hidden = false;
+      $('[data-admin-copy]', setup).addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(pre.textContent); toast('SQL copied'); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Selected: press Ctrl+C or Cmd+C to copy'); }
+      });
+      return;
+    }
     if (!owner) { msg.textContent = 'This page is only for the owner of this Sporelink page. There is nothing to see here.'; return; }
     db = await use('db');
     if (!db) { msg.textContent = 'The database is not available right now. Reload to try again.'; return; }
     no.hidden = true; yes.hidden = false; draw();
-    Object.keys(data).forEach((k) => db.collection(k).onSnapshot((snap) => { data[k] = snap.docs.map((d) => ({ ...d.data(), id: d.id })); draw(); }, (e) => { console.warn('[sporelink admin]', k, e); }));
+    COLS.forEach((k) => db.collection(k).onSnapshot((snap) => { data[k] = snap.docs.map((d) => ({ ...d.data(), id: d.id })); draw(); }, (e) => { console.warn('[sporelink admin]', k, e); }));
   })();
 });

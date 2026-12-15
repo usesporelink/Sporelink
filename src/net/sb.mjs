@@ -190,6 +190,20 @@ export function start({ url, key, chainId }) {
         if (error) throw fail(error);
         local(path, undefined);
       },
+      // for owner tools: change or remove a document that must exist, and say so when the rules refused
+      updateExisting: async (data) => {
+        const value = JSON.parse(JSON.stringify(data));
+        const { data: rows, error } = await sb.from('docs').update({ data: value }).eq('path', path).select('path');
+        if (error) throw fail(error);
+        if (!rows || !rows.length) throw fail({ code: '42501' });
+        local(path, value);
+      },
+      deleteExisting: async () => {
+        const { data: rows, error } = await sb.from('docs').delete().eq('path', path).select('path');
+        if (error) throw fail(error);
+        if (!rows || !rows.length) throw fail({ code: '42501' });
+        local(path, undefined);
+      },
       onSnapshot: (cb, err) => watchDoc(path, cb, err),
     }),
     collection: (col) => ({
@@ -279,5 +293,12 @@ export function start({ url, key, chainId }) {
     };
   };
 
-  return { db, auth, room };
+  // Owners may remove network records that break the rules (supabase/owners.sql). The database decides.
+  const isOwner = async () => {
+    if (!(await auth.current())) return false;
+    const { data, error } = await rest.rpc('sl_is_owner');
+    return !error && data === true;
+  };
+
+  return { db, auth, room, isOwner };
 }

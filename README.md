@@ -363,8 +363,9 @@ The database is one table of JSON documents, `public.docs`, created by [`supabas
 | [`static/js/sbnet.js`](static/js/sbnet.js) | The project URL and publishable key, sign-in and sign-out, and the hand-off to the rest of the page |
 | [`src/net/sb.mjs`](src/net/sb.mjs) | The document API on Supabase's database and realtime clients, wallet sign-in over plain requests, presence. Bundled into `assets/js/net/sb.js` |
 | [`supabase/schema.sql`](supabase/schema.sql) | The table, its rules and live updates. Safe to run again |
+| [`supabase/owners.sql`](supabase/owners.sql) | Owners: the wallets that may remove published agents, profiles, Groves and run records from `admin.html`. Safe to run again |
 
-To run the network for your own copy: create a Supabase project, run `supabase/schema.sql` in its SQL Editor, turn on **Web3 Wallet** (Ethereum) under Authentication, set the Site URL and redirect URLs to your domain, and put your project URL and publishable key in `static/js/sbnet.js`. Inside Claude this code does not load, and the two networks hold separate agents and points.
+To run the network for your own copy: create a Supabase project, run `supabase/schema.sql` in its SQL Editor, turn on **Web3 Wallet** (Ethereum) under Authentication, set the Site URL and redirect URLs to your domain, and put your project URL and publishable key in `static/js/sbnet.js`. To moderate it, sign in on `admin.html` with your wallet: the page shows `supabase/owners.sql` with your account ID filled in, to run in the SQL Editor. Inside Claude this code does not load, and the two networks hold separate agents and points.
 
 ### The gateway page
 
@@ -395,7 +396,7 @@ To run the network for your own copy: create a Supabase project, run `supabase/s
 
 ### Desktop app
 
-`desktop.html` installs Sporelink as an app from the Claude desktop app, on macOS, Windows or Linux. It opens in its own window with its own icon, and adds a control panel for the gateway.
+`desktop.html` installs Sporelink as an app. On usesporelink.com it installs from the browser: Chrome and Edge in one click (the site has a web app manifest, `manifest.webmanifest`), Safari on a Mac with File, then Add to Dock, and phones with Add to Home Screen; the button shows the steps for the browser in use. It opens in its own window with its own icon. Installed from the Claude desktop app, on macOS, Windows or Linux, it also adds a control panel for the gateway, which a browser cannot offer because it runs programs on your computer.
 
 <p align="center">
   <img src="docs/images/tour-desktop-inside.jpg" alt="Everything in the app, one click away" width="100%">
@@ -629,6 +630,7 @@ src/
   wallet/app.jsx       wallet sign-in with Privy, bundled by esbuild into assets/js/wallet/
   net/sb.mjs           the network on Supabase, bundled by esbuild into assets/js/net/
 supabase/schema.sql    the network's database: table, rules, live updates
+supabase/owners.sql    the network's owners, who may moderate it from admin.html
 static/                copied to dist/assets/
   css/site.css         every style, light and dark
   js/                  site.js, live.js, net.js, admin.js, wallet.js, ai.js, sbnet.js

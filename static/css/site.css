@@ -1443,3 +1443,8 @@ ol.lnet-list li:not(.muted)::before{counter-increment:r;content:counter(r);width
 .xcard-t span{color:var(--muted);font-family:var(--f-mono);font-size:14px}
 .xcard .btns{margin:0}
 @media (max-width:640px){.xcard-av{width:84px;height:84px;margin-top:-36px}.xcard-b{padding:0 16px 16px}}
+/* owner tools on usesporelink.com: the SQL that adds an owner */
+.adm-setup{margin-top:20px;padding:20px 22px;border:1px solid var(--line);border-radius:14px}
+.adm-setup h3{margin:0 0 8px}
+.adm-setup p{margin:0 0 10px}
+.adm-sql{margin:12px 0 0;max-height:360px;overflow:auto;background:#0f1f1d;color:#c3ddd6;border-radius:10px;padding:12px 14px;font:12.5px/1.6 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}

@@ -18,7 +18,7 @@ ${tbl(['Piece', 'Where it runs', 'What it does'], [
       ['<strong>Network</strong>', 'This site', alt('Publish agents, run other people’s on your own Claude, see who is online.', 'Publish agents with a wallet sign-in, run other people’s through your own OpenRouter account, see who is online.')],
       ['<strong>Spore Points and Groves</strong>', 'This site', 'A creator score with no cash value, and teams of creators.'],
       ['<strong>Gateway</strong>', 'Your computer (Node.js 18+)', 'A local OpenAI- and Anthropic-compatible endpoint with keys, budgets and routing.'],
-      ['<strong>Desktop app</strong>', 'Your computer, from the Claude desktop app', 'This site in its own window, plus a control panel for the gateway.'],
+      ['<strong>Desktop app</strong>', alt('Your computer, from the Claude desktop app', 'Your computer or phone, installed from the browser'), alt('This site in its own window, plus a control panel for the gateway.', 'This site in its own window, with its own icon.')],
     ])}
 <h2>Where to go next</h2>
 <ul><li>${L('docs/quickstart.html', 'Quickstart')}: your first request through the gateway.</li><li>${L('docs/agents.html', 'Agents')}: launch, publish and run agents on the site.</li><li>${L('docs/points.html', 'Spore Points')}: how the score is counted.</li><li>${L('docs/gateway-api.html', 'Gateway API')}: endpoints and formats.</li></ul>
@@ -43,15 +43,15 @@ ${note(`Next: point your tools at it. The ${L('integrations.html', 'integrations
 <h2>Where things live</h2>${tbl(['File', 'What it holds'], [['<code>~/.sporelink/config.json</code>', 'Your OpenRouter key, local keys, default route (mode 600)'], ['<code>~/.sporelink/usage.jsonl</code>', 'One line per request: time, key, model, provider, tokens, cost'], ['<code>~/.sporelink/gateway.log</code>', 'Output of a gateway started with --detach'], ['<code>~/.sporelink/gateway.pid</code>', 'The running gateway’s process ID']])}
 <p>Set <code>SPORELINK_HOME</code> to keep them somewhere else. Uninstall with <code>npm uninstall -g sporelink-gateway</code> and delete the folder.</p>`],
     ['desktop', 'Desktop app', 'Install the site as an app and control the gateway from it.', () => `
-<p>In the Claude desktop app, open the ${L('desktop.html', 'Desktop page')} and press <strong>Install app</strong>. Sporelink opens in its own window with its own icon, on macOS, Windows or Linux.</p>
-<h2>The gateway panel</h2><p>The installed app has a panel that runs the gateway for you. It asks once for full access, then:</p>
+<p>${alt('In the Claude desktop app, open the', 'In Chrome, Edge or Safari, open the')} ${L('desktop.html', 'Desktop page')} and press <strong>Install app</strong>. Sporelink opens in its own window with its own icon, ${alt('on macOS, Windows or Linux.', 'on macOS, Windows, Linux or your phone. In Safari on a Mac the button shows the steps: File, then Add to Dock. On iPhone and iPad: Share, then Add to Home Screen.')}</p>
+<h2>The gateway panel</h2><p>${alt('The installed app has a panel that runs the gateway for you. It asks once for full access, then:', 'The app installed from the Claude desktop app has a panel that runs the gateway for you. A browser cannot run programs on your computer, so the app installed from usesporelink.com has no panel: use the gateway commands instead. In the Claude app, the panel asks once for full access, then:')}</p>
 <ul><li><strong>Install or update</strong> writes the program to <code>~/.sporelink/bin/sporelink.mjs</code>.</li><li><strong>Save key</strong> runs <code>sporelink login --stdin</code> with the key you typed.</li><li><strong>Start</strong> and <strong>Stop</strong> run <code>start --detach</code> and <code>stop</code>.</li><li><strong>Keys</strong> and <strong>Usage</strong> read <code>keys --json</code> and <code>usage --json</code>.</li></ul>
 <p>It needs Node.js 18 or newer on your computer. Without full access, the rest of the app works as on the web.</p>`],
   ]],
   ['Agents and the network', [
     ['agents', 'Agents', 'Launch an agent, run it, edit it and keep it in your account.', () => `
 <p>The ${L('launch.html', 'launcher')} builds an agent in four steps: identity (name, job, face), brain (Fast, Balanced or Deep, an answer style and a tone), limits (runs per day, answer length) and launch (a first task).</p>
-<h2>Where agents are saved</h2><p>In your private space in this page’s database, tied to your Claude account, which nobody else can open, the site owner included. If Claude cannot save there, the agent is kept in this browser and the launcher says so.</p>
+<h2>Where agents are saved</h2><p>${alt('In your private space in this page’s database, tied to your Claude account, which nobody else can open, the site owner included. If Claude cannot save there, the agent is kept in this browser and the launcher says so.', 'In this browser until you sign in with your wallet, then in your Sporelink account, which other visitors cannot open through the site. The launcher shows where each agent is saved.')}</p>
 <p>On usesporelink.com, agents are kept in this browser until you sign in with your wallet (Connect wallet, then Sign in). After that they are saved in your private space in the network’s database, and agents you made in this browser before are moved there.</p>
 <h2>Limits</h2><p>An agent refuses runs past its daily limit until midnight UTC. Its last eight runs are kept with the agent.</p>
 <h2>What agents can do</h2><p>They answer from Claude’s own knowledge and what you paste into the task. They cannot browse the web, run code or reach your files.</p>`],
@@ -105,7 +105,7 @@ ${tbl(['Method and path', 'Format'], [['<code>POST /v1/chat/completions</code>',
 <h2>Does any of this cost money?</h2><p>The site and the gateway are free. Gateway requests are paid from your OpenRouter credit. Inside Claude, the chat and agents run on your own Claude. On usesporelink.com they run through your own OpenRouter account: free models cost nothing, and Claude models are paid from your OpenRouter credit, never to Sporelink.</p>
 <h2>Do I need a wallet?</h2><p>No, it is optional. On usesporelink.com, <b>Connect wallet</b> in the header signs you in with an Ethereum wallet (MetaMask, Coinbase Wallet, Rainbow, OKX, Zerion or any WalletConnect wallet) through Privy. Your wallet signs a free message; it never sends a transaction. Once connected, the menu shows your USDG and ETH balances on Robinhood Chain, read live from the public RPC, and a link to the address on Blockscout. <b>Disconnect</b> signs you out. Nothing asks for a card or a payment.</p>
 <h2>Are Spore Points a token?</h2><p>No. They are a score with no cash value.</p>
-<h2>Why can I not publish?</h2><p>Publishing needs contributor access to this page. Ask the person who shared it with you.</p>
+<h2>Why can I not publish?</h2><p>${alt('Publishing needs contributor access to this page. Ask the person who shared it with you.', 'Publishing needs a wallet sign-in. Press Connect wallet, sign the free message (never a transaction), choose a creator handle, then publish.')}</p>
 <h2>Why Robinhood Chain?</h2><p>Sporelink is built around it: the site tracks the chain and USDG live, and the gateway reads it with <code>sporelink chain</code> and <code>sporelink usdg</code>.</p>`],
   ]],
 ];

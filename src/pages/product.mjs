@@ -1,7 +1,7 @@
 // Product pages: the Sporelink Gateway (a real program you download), the desktop app, coding and agents.
 import { INTEGRATIONS, BRAND, PORT, GH_GATEWAY } from '../data.mjs';
 import { MARKET, PROVIDERS } from '../real.mjs';
-import { I, u, btn, faq, cta, phero, sec, head, cardx, priceStrip, checks, terminal, code, mascotImg, toolBadge, esc } from '../ui.mjs';
+import { I, u, btn, faq, cta, phero, sec, head, cardx, priceStrip, checks, terminal, code, mascotImg, toolBadge, esc, alt } from '../ui.mjs';
 import { readFileSync } from 'node:fs';
 
 const CLI = readFileSync(new URL('../../cli/sporelink.mjs', import.meta.url), 'utf8');
@@ -96,14 +96,14 @@ ${cta()}`,
   // ---------------- DESKTOP ----------------
   {
     path: 'desktop.html', title: 'Desktop app',
-    desc: 'Install Sporelink as a desktop app from the Claude desktop app: its own window and icon, the chat, your agents, the live network and a control panel for the Sporelink Gateway.',
+    desc: 'Install Sporelink as an app, from your browser or the Claude desktop app: its own window and icon, the chat, your agents and the live network.',
     body: () => `
-${phero({ eb: 'Desktop app', a: 'Sporelink,', b: 'as an app.', lead: 'Install this site as an app from the Claude desktop app, on macOS, Windows or Linux. It opens in its own window with its own icon, and it adds a control panel that runs the Sporelink Gateway on your computer.', btns: `<button class="btn btn-fill" type="button" data-install-app>Install app</button>${btn('What it includes', '#inside', 'ghost')}`, note: '<span data-install-note>Installing works inside the Claude desktop app. In a browser, open this page there to install it.</span>', art: 'scene-night.svg', side: mascotImg('headset', 'left:30%;bottom:6%;width:22%') })}
+${phero({ eb: 'Desktop app', a: 'Sporelink,', b: 'as an app.', lead: alt('Install this site as an app from the Claude desktop app, on macOS, Windows or Linux. It opens in its own window with its own icon, and it adds a control panel that runs the Sporelink Gateway on your computer.', 'Install this site as an app from your browser: Chrome or Edge on macOS, Windows or Linux, Safari on a Mac, or your phone’s home screen. It opens in its own window with its own icon.'), btns: `<button class="btn btn-fill" type="button" data-install-app>Install app</button>${btn('What it includes', '#inside', 'ghost')}`, note: `<span data-install-note>${alt('Installing works inside the Claude desktop app. In a browser, open this page there to install it.', 'Installing works in Chrome, Edge and Safari, and on phones.')}</span>`, art: 'scene-night.svg', side: mascotImg('headset', 'left:30%;bottom:6%;width:22%') })}
 
 <section class="rail sec" id="panel">
-  ${head('Gateway control', 'Run the gateway', 'from the app.', 'In the installed app, this panel sets up the Sporelink Gateway on your computer and starts, stops and configures it for you. It needs Node.js 18 or newer and asks you once for full access, because it writes the program to ~/.sporelink and runs it.')}
+  ${head('Gateway control', 'Run the gateway', 'from the app.', alt('In the installed app, this panel sets up the Sporelink Gateway on your computer and starts, stops and configures it for you. It needs Node.js 18 or newer and asks you once for full access, because it writes the program to ~/.sporelink and runs it.', 'In the app installed from the Claude desktop app, this panel sets up the Sporelink Gateway on your computer and starts, stops and configures it for you. A browser cannot run programs on your computer, so on usesporelink.com you run the gateway with a few commands instead.'))}
   <div class="gwp" data-gw-panel>
-    <div class="gwp-off" data-gw-off><p>This panel works in the installed app. ${'In a browser, use the commands on the'} <a href="${u('gateway.html')}#download">gateway page</a> instead.</p></div>
+    <div class="gwp-off" data-gw-off><p>${alt('This panel works in the installed app.', 'This panel works only in the app installed from the Claude desktop app.')} In a browser, use the commands on the <a href="${u('gateway.html')}#download">gateway page</a> instead.</p></div>
     <div class="gwp-on" data-gw-on hidden>
       <div class="gwp-row"><div><h4>Status</h4><p data-gw-status class="muted">Not checked yet.</p></div><div class="btns"><button class="btn btn-ghost" type="button" data-gw="check">Check</button><button class="btn btn-ghost" type="button" data-gw="install">Install or update the program</button></div></div>
       <div class="gwp-row"><div><h4>OpenRouter key</h4><p class="muted">Sent to <code>sporelink login --stdin</code>; saved only in ~/.sporelink/config.json.</p></div><form class="gwp-key" data-gw-login><label class="sr" for="gw-key">OpenRouter key</label><input class="input" id="gw-key" type="password" autocomplete="off" placeholder="sk-or-…" required><button class="btn btn-ghost" type="submit">Save key</button></form></div>
@@ -117,19 +117,19 @@ ${phero({ eb: 'Desktop app', a: 'Sporelink,', b: 'as an app.', lead: 'Install th
 
 ${sec(`${head('Inside the app', 'Everything here,', 'one click away.')}
 <div class="grid3" id="inside" style="margin-top:40px">
-${cardx({ ic: 'chat', t: 'Chat', p: 'Ask Claude anything, streamed live. Nothing is saved.', href: 'index.html#chat', go: 'Open' })}
-${cardx({ ic: 'spark', t: 'Your agents', p: 'Launch, run and publish agents, saved privately to your account.', href: 'launch.html#launcher', go: 'Open' })}
+${cardx({ ic: 'chat', t: 'Chat', p: alt('Ask Claude anything, streamed live. Nothing is saved.', 'Ask anything through your own OpenRouter account, streamed live. Nothing is saved.'), href: 'index.html#chat', go: 'Open' })}
+${cardx({ ic: 'spark', t: 'Your agents', p: alt('Launch, run and publish agents, saved privately to your account.', 'Launch, run and publish agents, saved in your browser or privately to your account.'), href: 'launch.html#launcher', go: 'Open' })}
 ${cardx({ ic: 'user', t: 'The live network', p: 'Who is online, every published agent and the Spore Points leaderboard.', href: 'network.html', go: 'Open' })}
-${cardx({ ic: 'route', t: 'Gateway control', p: 'Install, start, stop and configure the Sporelink Gateway without a terminal.', href: '#panel', go: 'Open' })}
+${cardx({ ic: 'route', t: 'Gateway control', p: alt('Install, start, stop and configure the Sporelink Gateway without a terminal.', 'In the app installed from Claude: install, start and stop the Sporelink Gateway without a terminal.'), href: '#panel', go: 'Open' })}
 ${cardx({ ic: 'chart', t: 'Live prices', p: `Every model in the market at the cheapest provider’s price: ${MARKET.models} of them.`, href: 'prices.html', go: 'Open' })}
 ${cardx({ ic: 'server', t: 'Robinhood Chain', p: 'Blocks, gas, transactions and USDG, from the chain itself.', href: 'stats.html#chain', go: 'Open' })}
 </div>`)}
 
 ${faq([
-  ['How do I install it?', 'Open this page in the Claude desktop app and press Install app (or choose Install as app from the artifact menu). Claude asks you to confirm, then the app appears with your other apps.'],
-  ['What does “full access” allow?', 'Reading and writing files and running programs on your computer. The app uses it for the gateway panel only: it writes the program to ~/.sporelink/bin, runs node with it, and reads its log. Each button says what it runs. Without full access, everything else in the app still works.'],
+  ['How do I install it?', alt('Open this page in the Claude desktop app and press Install app (or choose Install as app from the artifact menu). Claude asks you to confirm, then the app appears with your other apps.', 'In Chrome or Edge, press Install app on this page, or the install icon in the address bar. In Safari on a Mac, choose File, then Add to Dock. On iPhone and iPad, tap Share, then Add to Home Screen; on Android, open the browser menu and choose Install app. Firefox cannot install sites as apps.')],
+  ['What does “full access” allow?', `${alt('', 'Only the app installed from the Claude desktop app asks for it; the app installed from your browser never does. ')}Reading and writing files and running programs on your computer. The app uses it for the gateway panel only: it writes the program to ~/.sporelink/bin, runs node with it, and reads its log. Each button says what it runs. Without full access, everything else in the app still works.`],
   ['Does the gateway keep running if I close the app?', 'Yes, when started from the panel it runs in the background (sporelink start --detach) until you press Stop or restart your computer.'],
-  ['How do I remove it?', 'Delete the app like any other app. To remove the gateway too, stop it and delete the ~/.sporelink folder.'],
+  ['How do I remove it?', `${alt('Delete the app like any other app.', 'Uninstall it from the app’s own menu in Chrome or Edge, or remove it from your Dock or home screen.')} To remove the gateway too, stop it and delete the ~/.sporelink folder.`],
 ])}
 ${cta()}`,
   },
@@ -137,13 +137,13 @@ ${cta()}`,
   // ---------------- FOR AGENTS ----------------
   {
     path: 'agents.html', title: 'For agents',
-    desc: 'Two ways to run AI agents with Sporelink: build and publish them on the site, running on Claude, or give your own agents a gateway key with a budget and a model allowlist.',
+    desc: 'Two ways to run AI agents with Sporelink: build and publish them on the site, or give your own agents a gateway key with a budget and a model allowlist.',
     body: () => `
-${phero({ eb: 'For agents', a: 'Agents,', b: 'two ways.', lead: 'Build an agent on the site in a minute and run it on Claude, or run your own agents in code through the gateway, each with its own key, budget and rules.', btns: `${btn(`Launch an agent ${I.right}`, 'launch.html#launcher')}${btn('Gateway for agents', '#code', 'ghost')}`, art: 'scene-pond.svg', side: mascotImg('glasses', 'left:20%;bottom:6%;width:18%') + mascotImg('shades', 'right:18%;bottom:8%;width:16%') })}
+${phero({ eb: 'For agents', a: 'Agents,', b: 'two ways.', lead: `Build an agent on the site in a minute and run it ${alt('on Claude', 'with Claude or a free model')}, or run your own agents in code through the gateway, each with its own key, budget and rules.`, btns: `${btn(`Launch an agent ${I.right}`, 'launch.html#launcher')}${btn('Gateway for agents', '#code', 'ghost')}`, art: 'scene-pond.svg', side: mascotImg('glasses', 'left:20%;bottom:6%;width:18%') + mascotImg('shades', 'right:18%;bottom:8%;width:16%') })}
 ${sec(`${head('On the site', 'Build, run,', 'publish.')}
 <div class="grid3" style="margin-top:40px">
-${cardx({ ic: 'spark', t: 'Launch', p: 'Name, job, face, brain and a hard daily limit. It runs on Claude straight away and is saved to your account.', href: 'launch.html#launcher', go: 'Launcher' })}
-${cardx({ ic: 'user', t: 'Publish', p: 'Share it with the network. Anyone can run it on their own Claude, and you earn Spore Points.', href: 'publish.html', go: 'Publish' })}
+${cardx({ ic: 'spark', t: 'Launch', p: alt('Name, job, face, brain and a hard daily limit. It runs on Claude straight away and is saved to your account.', 'Name, job, face, brain and a hard daily limit. It runs straight away through your OpenRouter account and is saved in your browser or your account.'), href: 'launch.html#launcher', go: 'Launcher' })}
+${cardx({ ic: 'user', t: 'Publish', p: alt('Share it with the network. Anyone can run it on their own Claude, and you earn Spore Points.', 'Sign in with your wallet and share it with the network. Anyone can run it through their own OpenRouter account, and you earn Spore Points.'), href: 'publish.html', go: 'Publish' })}
 ${cardx({ ic: 'grid', t: 'Run others’ agents', p: 'Browse what people have published and give any of them a task.', href: 'network.html#agents', go: 'Browse' })}
 </div>`)}
 <section class="rail sec" id="code">

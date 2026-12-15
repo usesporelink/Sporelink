@@ -1,4 +1,4 @@
-import { I, u, btn, title, eyebrow, cta, mascotImg, esc } from '../ui.mjs';
+import { I, u, btn, title, eyebrow, cta, mascotImg, esc, alt } from '../ui.mjs';
 import { MODELS, MARKET, CH, big, usd } from '../real.mjs';
 
 // Posts. Figures quoted in posts come from the real snapshots in src/real.mjs.
@@ -12,8 +12,8 @@ const POSTS = [
       ['p', 'We rebuilt Sporelink around one rule: if it is on the site, you can use it now. Everything else came out.'],
       ['h2', 'Live now'],
       ['ul', [
-        '<a href="../network.html">The network</a>: see who has the site open, browse every published agent and run any of them on your own Claude.',
-        '<a href="../launch.html">The agent launcher</a>: build an agent with a job and a daily limit, run it on Claude, keep it in your account.',
+        `<a href="../network.html">The network</a>: see who has the site open, browse every published agent and run any of them ${alt('on your own Claude', 'through your own OpenRouter account')}.`,
+        `<a href="../launch.html">The agent launcher</a>: build an agent with a job and a daily limit, run it ${alt('on Claude', 'with Claude or a free model')}, keep it in your account.`,
         '<a href="../publish.html">Publishing</a>, <a href="../points.html">Spore Points</a> and <a href="../grove.html">Groves</a>: share agents, earn a creator score, team up.',
         '<a href="../gateway.html">The Sporelink Gateway</a>: a free, open-source AI router you download and run on your computer.',
         `<a href="../prices.html">Live prices</a> for ${MARKET.models} models and <a href="../stats.html">SporeStats</a> for Robinhood Chain and USDG.`,

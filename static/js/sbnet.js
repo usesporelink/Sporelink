@@ -38,7 +38,7 @@
     db: () => load().then((n) => n.db).catch(() => null),
     user: () => load().then(async (n) => {
       const s = await n.auth.current();
-      return s ? { id: async () => s.uid, can: async () => true, address: s.address } : null;
+      return s ? { id: async () => s.uid, can: async () => true, address: s.address, isOwner: () => n.isOwner() } : null;
     }).catch(() => null),
     room: () => roomP || (roomP = load().then((n) => n.room()).catch(() => { roomP = null; return null; })),
     // Sign in with the connected wallet (connecting it first if needed), then reload the page so
