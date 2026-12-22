@@ -17,6 +17,7 @@ import time
 RPC = 'https://mainnet.base.org'
 LOGS_RPC = 'https://base-rpc.publicnode.com'
 USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'  # USD Coin on Base, issued by Circle
+SPORE = '0x3e39Be8AAFf44444ED9866e68ae9012cbd4dCCCC'  # the Sporelink token on Base
 TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 BATCH = 20  # mainnet.base.org allows 25 requests a second, counting each request in a batch
 
@@ -85,6 +86,10 @@ for h in range(24, 0, -1):
 usdc = {'address': USDC, 'symbol': dstr(ecall('0x95d89b41')), 'name': dstr(ecall('0x06fdde03')), 'decimals': int(ecall('0x313ce567'), 16)}
 usdc['totalSupply'] = int(ecall('0x18160ddd'), 16) / 10 ** usdc['decimals']
 
+# SPORE, the Sporelink token: name, symbol, decimals and total supply, read from its contract
+spore = {'address': SPORE, 'symbol': dstr(ecall('0x95d89b41', SPORE)), 'name': dstr(ecall('0x06fdde03', SPORE)), 'decimals': int(ecall('0x313ce567', SPORE), 16)}
+spore['totalSupply'] = int(ecall('0x18160ddd', SPORE), 16) / 10 ** spore['decimals']
+
 
 def transfers(a, b):
     # one 5-minute window; split it in two if the node refuses that many logs at once
@@ -123,7 +128,7 @@ snap = {
     'baseFeeWei': int(recent[-1].get('baseFeePerGas', '0x0'), 16), 'avgBlockSec': round(avg, 4),
     'recentBlocks': len(recent), 'recentTx': sum(txs), 'recentSpanSec': span, 'userTx': user_tx,
     'tps': round(user_tx / max(span, 1), 2), 'genesisTime': ts(genesis) if genesis else None,
-    'hours': hours, 'usdc': usdc,
+    'hours': hours, 'usdc': usdc, 'spore': spore,
     'recent': [{'n': int(b['number'], 16), 't': ts(b), 'tx': len(b['transactions']), 'gas': int(b['gasUsed'], 16)} for b in recent[-60:]],
 }
 path = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'chain.json'

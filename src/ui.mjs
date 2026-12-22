@@ -186,7 +186,7 @@ export function header() {
 </div>`;
 }
 
-// SPORE contract address with copy and explorer buttons, or "coming soon" until the address is out
+// SPORE contract address with copy and explorer buttons (or "coming soon" if SPORE_ADDR is ever empty)
 export const caPill = (cls = '') => !SPORE.address ? `<div class="ca ca-soon ${cls}"><span class="ca-k">$${SPORE.symbol}</span><span class="ca-l">CA</span><span class="ca-a">Coming soon on Base</span></div>` : `<div class="ca ${cls}"><span class="ca-k">$${SPORE.symbol}</span><span class="ca-l">CA</span><code class="ca-a" title="${SPORE.address}"><span class="ca-full">${SPORE.address}</span><span class="ca-short">${SPORE.address.slice(0, 8)}…${SPORE.address.slice(-6)}</span></code><button class="copy ca-c" type="button" data-copy="${SPORE.address}" aria-label="Copy the ${SPORE.symbol} contract address">${I.copy}</button><a class="ca-x" href="${SPORE.url}" target="_blank" rel="noopener" aria-label="${SPORE.symbol} on Basescan">${I.ne}</a></div>`;
 
 export function footer() {

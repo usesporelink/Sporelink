@@ -136,13 +136,19 @@ const statsPage = {
 
 <section class="rail sec" id="spore">
   ${eyebrow('SPORE')}${title('SPORE,', 'the Sporelink token.')}
-  <p class="lead" style="max-width:720px">SPORE is the Sporelink token, on Base. Its contract address is coming soon: it will be posted here and on <a class="link" href="https://x.com/usesporelink" target="_blank" rel="noopener">@usesporelink</a> when it is live. Until then, treat any address that claims to be SPORE as fake. Spore Points are separate: a score for creators with no cash value.</p>
-  <div class="chartbox" style="margin-top:28px"><h4>Contract</h4><dl class="kv">
+  <p class="lead" style="max-width:720px">SPORE is the Sporelink token on Base. The figures below are read from its contract. This address, also posted on <a class="link" href="https://x.com/usesporelink" target="_blank" rel="noopener">@usesporelink</a>, is the only official one: any other address that claims to be SPORE is fake. Spore Points are separate: a score for creators with no cash value.</p>
+  <div style="margin-top:28px">${tiles([
+    ['Total supply', `${Math.round(SPORE.totalSupply || 0).toLocaleString('en-US')}`, `${esc(SPORE.symbol)}, read from the contract`],
+    ['Decimals', String(SPORE.decimals), 'ERC-20'],
+    ['Network', 'Base', `chain ID ${CH.id}`],
+    ['Symbol', esc(SPORE.symbol), esc(SPORE.name)],
+  ])}</div>
+  <div class="chartbox" style="margin-top:16px"><h4>Contract</h4><dl class="kv">
       <div><dt>Token</dt><dd>${esc(SPORE.name)} (${esc(SPORE.symbol)})</dd></div>
       <div><dt>Address</dt><dd>${SPORE.address ? `<code class="addr">${SPORE.address}</code><button class="copy" data-copy="${SPORE.address}" aria-label="Copy the SPORE contract address">${I.copy}</button>` : 'Coming soon'}</dd></div>
       <div><dt>Network</dt><dd>Base mainnet, chain ID ${CH.id}</dd></div>
     </dl>${SPORE.url ? `<div class="btns" style="margin-top:14px">${btn(`View on Basescan ${I.ne}`, SPORE.url, 'ghost')}</div>` : ''}</div>
-  <p class="srcnote">Nothing on this site sells SPORE, and nothing here is financial advice.</p>
+  <p class="srcnote">${sourceNote('chain')}. Nothing on this site sells SPORE, and nothing here is financial advice.</p>
 </section>
 ${cta()}`,
 };

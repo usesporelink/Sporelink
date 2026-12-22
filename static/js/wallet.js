@@ -13,6 +13,7 @@
   const APP_ID = 'cmxnfhb5501ez0glhzv2pxc5m';
   const RPC = 'https://mainnet.base.org';
   const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USD Coin on Base
+  const SPORE = '0x3e39Be8AAFf44444ED9866e68ae9012cbd4dCCCC'; // the Sporelink token on Base
   const EXPLORER = 'https://basescan.org/address/';
   const KEY = 'sl-wallet';
   const JS = new URL('.', document.currentScript.src);
@@ -102,7 +103,6 @@
   const vUsdc = row('USDC');
   const vEth = row('ETH');
   const vSpore = row('SPORE');
-  vSpore.textContent = 'CA coming soon';
   const note = el('p', 'wm-note', 'Base, read live from the public RPC.');
   const explorer = el('a', 'wm-link', 'View on Basescan ↗');
   explorer.target = '_blank';
@@ -149,7 +149,9 @@
     return n.toLocaleString('en-US', { maximumFractionDigits: max, minimumFractionDigits: n > 0 && n < 1 ? Math.min(max, 2) : 0 });
   };
   const balances = (a) => {
-    vUsdc.textContent = '…'; vEth.textContent = '…';
+    vUsdc.textContent = '…'; vEth.textContent = '…'; vSpore.textContent = '…';
+    rpc('eth_call', [{ to: SPORE, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
+      .then((v) => { vSpore.textContent = units(v, 18, 2); }).catch(() => { vSpore.textContent = 'not available'; });
     rpc('eth_call', [{ to: USDC, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
       .then((v) => { vUsdc.textContent = units(v, 6, 2); }).catch(() => { vUsdc.textContent = 'not available'; });
     rpc('eth_getBalance', [a, 'latest'])

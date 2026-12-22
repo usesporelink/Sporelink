@@ -7,7 +7,7 @@ const POSTS = [
   {
     slug: 'built-on-base', cat: 'Announcement', date: '2026-12-22', read: 2, art: 'scene-pond.svg', m: 'bandana',
     t: 'Sporelink is now built on Base',
-    d: 'Sporelink moves from Robinhood Chain to Base. SporeStats, wallet sign-in and the gateway now read Base and USDC. The SPORE contract address is coming soon.',
+    d: 'Sporelink moves from Robinhood Chain to Base. SporeStats, wallet sign-in and the gateway now read Base and USDC. SPORE is live on Base.',
     body: [
       ['p', 'Sporelink is now built on Base, the Ethereum layer 2 incubated by Coinbase. Everything on the site that touched a chain now reads Base.'],
       ['h2', 'What changed'],
@@ -18,7 +18,7 @@ const POSTS = [
         'The Sporelink Gateway 1.2.0: <code>sporelink chain</code> reads Base, and <code>sporelink usdc 0x…</code> prints the USDC balance of any address.',
       ]],
       ['h2', 'SPORE'],
-      ['p', 'The SPORE contract address on Base is coming soon. It will be posted on this site and on <a href="https://x.com/usesporelink" target="_blank" rel="noopener">@usesporelink</a> when it is live. Until then, treat any address that claims to be SPORE as fake. Spore Points stay what they were: a score for creators with no cash value.'],
+      ['p', 'SPORE, the Sporelink token, is live on Base. The official contract address is <code>0x3e39Be8AAFf44444ED9866e68ae9012cbd4dCCCC</code>, as posted on this site and on <a href="https://x.com/usesporelink" target="_blank" rel="noopener">@usesporelink</a>. Any other address that claims to be SPORE is fake. <a href="../stats.html#spore">See its figures</a>. Spore Points stay what they were: a score for creators with no cash value.'],
       ['h2', 'What did not change'],
       ['p', 'The network, the agent launcher, publishing, Spore Points, Groves and the gateway work exactly as before. None of them needs a wallet, a token or a payment.'],
       ['cta', ['See Base on SporeStats', 'stats.html#chain']],

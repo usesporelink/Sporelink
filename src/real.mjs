@@ -71,10 +71,9 @@ export const CH = {
   gwei: C.gasPriceWei / 1e9, tps: C.tps, since: day(C.genesisTime), hours: C.hours || [], recent: C.recent,
   usdc: C.usdc, usdcUrl: `https://basescan.org/token/${C.usdc.address}`,
 };
-// SPORE, the Sporelink token on Base. Its contract address is not out yet: until it is, the site says
-// "coming soon" wherever the address goes. When it is live, set SPORE_ADDR and everything shows it.
-export const SPORE_ADDR = null;
-export const SPORE = { name: 'Sporelink', symbol: 'SPORE', address: SPORE_ADDR, url: SPORE_ADDR ? `https://basescan.org/token/${SPORE_ADDR}` : null };
+// SPORE, the Sporelink token on Base (name, symbol, decimals and supply read from the contract by tools/fetch-chain.py)
+export const SPORE_ADDR = '0x3e39Be8AAFf44444ED9866e68ae9012cbd4dCCCC';
+export const SPORE = { name: 'Sporelink', symbol: 'SPORE', decimals: 18, ...(C.spore || {}), address: SPORE_ADDR, url: `https://basescan.org/token/${SPORE_ADDR}` };
 export const big = (n) => (n >= 1e9 ? `${+(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${+(n / 1e3).toFixed(1)}K` : Math.round(n).toLocaleString('en-US'));
 
 // one-line source note used under every real figure
