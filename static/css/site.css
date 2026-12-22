@@ -1455,6 +1455,7 @@ ol.lnet-list li:not(.muted)::before{counter-increment:r;content:counter(r);width
 .ca-l{font:600 12px/1 var(--f-ui);letter-spacing:.08em;opacity:.6}
 .ca-a{font:500 13.5px/1 var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ca-short{display:none}
+.ca-soon .ca-a{font:600 13.5px/1 var(--f-ui);padding-right:8px}
 .ca .copy{padding:5px;color:inherit;opacity:.7}
 .ca .copy:hover{opacity:1}
 .ca .copy span{display:none}

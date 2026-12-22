@@ -64,17 +64,17 @@ ${cta()}`,
 };
 
 // ---------- SporeStats ----------
-const H = CH.usdg.hour;
+const H = CH.usdc.hour;
 const hhmm = (t) => { const d = new Date(t * 1000); return `${String(d.getUTCHours()).padStart(2, '0')}:00`; };
 const mostServed = MODELS.filter((m) => m.prov).slice(0, 10);
 
 const statsPage = {
   path: 'stats.html', title: 'SporeStats',
-  desc: `Real numbers behind Sporelink: the AI model market (${MARKET.models} models, ${MARKET.providers} providers) and Robinhood Chain activity, including USDG transfers in the last hour.`,
+  desc: `Real numbers behind Sporelink: the AI model market (${MARKET.models} models, ${MARKET.providers} providers) and Base activity, including USDC transfers in the last hour.`,
   body: () => `
 <section class="rail sec nob">
   <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div>${eyebrow('SporeStats')}${title('The market and the chain,', 'in real numbers.', 'h1')}</div><span class="live"><i></i>Snapshot ${esc(CH.when)}</span></div>
-  <p class="lead" style="max-width:780px;margin-top:14px">The AI model market the Sporelink Gateway routes across, and Robinhood Chain with its dollar, USDG. Both read from public sources, each with its time. For the Sporelink network itself (who is online, published agents, Spore Points) see <a class="link" href="${u('network.html')}">the live network</a>.</p>
+  <p class="lead" style="max-width:780px;margin-top:14px">The AI model market the Sporelink Gateway routes across, and Base, the chain Sporelink is built on, with its dollar, USDC. Both read from public sources, each with its time. For the Sporelink network itself (who is online, published agents, Spore Points) see <a class="link" href="${u('network.html')}">the live network</a>.</p>
   <p class="srcnote" data-live-note hidden></p>
 </section>
 
@@ -98,7 +98,7 @@ const statsPage = {
 </section>
 
 <section class="rail sec" id="chain">
-  ${eyebrow('Robinhood Chain')}${title('Robinhood Chain,', 'block by block.')}
+  ${eyebrow('Base')}${title('Base,', 'block by block.')}
   <div style="margin-top:28px">${tiles([
     ['Latest block', CH.block.toLocaleString('en-US'), `chain ID ${CH.id}`, 'chain.block:int'],
     ['Average block time', `${CH.blockSec.toFixed(3)} s`, 'over the last 200,000 blocks'],
@@ -109,46 +109,40 @@ const statsPage = {
     <div class="chartbox"><h4>Transactions per block <span class="muted" style="font-size:13px">last ${CH.recent.length} blocks</span></h4>${columns(CH.recent.map((b) => ({ x: `#${String(b.n).slice(-4)}`, v: Math.max(0, b.tx - 1), tip: `Block ${b.n.toLocaleString('en-US')}: ${Math.max(0, b.tx - 1)} user tx, ${b.gas.toLocaleString('en-US')} gas` })), { label: `User transactions per block, last ${CH.recent.length} blocks`, xEvery: 15, head: ['Block', 'User transactions'], cell: (d) => [d.tip.split(':')[0].replace('Block ', ''), String(d.v)] })}</div>
     <div class="chartbox"><h4>Transactions per second <span class="muted" style="font-size:13px">sampled hourly, last 24 h</span></h4>${columns(CH.hours.map((h) => ({ x: hhmm(h.t), v: h.tps, tip: `${hhmm(h.t)} UTC: ${h.tps} tx/s (50-block sample)` })), { label: 'User transactions per second, one 50-block sample per hour, last 24 hours (UTC)', xEvery: 6, head: ['Hour (UTC)', 'Tx per second'], cell: (d) => [d.x, String(d.v)] })}</div>
   </div>
-  <p class="srcnote">One system transaction per block is left out of these counts. Hourly figures come from 50 consecutive blocks at the start of each hour, so they are samples, not totals. Chain running since ${esc(CH.since)}. ${sourceNote('chain')}. <a class="link" href="${CH.explorer}" target="_blank" rel="noopener">Explorer ${I.ne}</a></p>
+  <p class="srcnote">One system transaction per block (the L1 info deposit) is left out of these counts. Hourly figures come from 50 consecutive blocks at the start of each hour, so they are samples, not totals. Chain running since ${esc(CH.since)}. ${sourceNote('chain')}. <a class="link" href="${CH.explorer}" target="_blank" rel="noopener">Explorer ${I.ne}</a></p>
 </section>
 
-<section class="rail sec" id="usdg">
-  ${eyebrow('USDG')}${title('USDG,', 'the dollar on the chain.')}
-  <p class="lead" style="max-width:720px">USDG (Global Dollar) is the Paxos dollar stablecoin on Robinhood Chain. These are its real figures, read from the token contract and its transfer events. Check any address yourself with <code>sporelink usdg 0x…</code>.</p>
+<section class="rail sec" id="usdc">
+  ${eyebrow('USDC')}${title('USDC,', 'the dollar on Base.')}
+  <p class="lead" style="max-width:720px">USDC (USD Coin) is the Circle dollar stablecoin, issued natively on Base. These are its real figures, read from the token contract and every one of its transfer events in the hour. Check any address yourself with <code>sporelink usdc 0x…</code>.</p>
   <div style="margin-top:28px">${tiles([
-    ['Supply on Robinhood Chain', `$${big(CH.usdg.totalSupply)}`, 'total supply of the token contract', 'usdg.supply:usdBig'],
-    ['Transfers, last hour', H.transfers.toLocaleString('en-US'), `${H.senders.toLocaleString('en-US')} sending addresses`, 'usdg.transfers:int'],
-    ['Volume, last hour', `$${big(H.volume)}`, `largest single transfer $${big(H.largest)}`, 'usdg.volume:usdBig'],
-    ['Receiving addresses', H.receivers.toLocaleString('en-US'), 'last hour', 'usdg.receivers:int'],
+    ['Supply on Base', `$${big(CH.usdc.totalSupply)}`, 'total supply of the token contract', 'usdc.supply:usdBig'],
+    ['Transfers, last hour', H.transfers.toLocaleString('en-US'), `${H.senders.toLocaleString('en-US')} sending addresses`, 'usdc.transfers:int'],
+    ['Volume, last hour', `$${big(H.volume)}`, `largest single transfer $${big(H.largest)}`, 'usdc.volume:usdBig'],
+    ['Receiving addresses', H.receivers.toLocaleString('en-US'), 'last hour', 'usdc.receivers:int'],
   ])}</div>
   <div class="grid2" style="margin-top:16px">
-    <div class="chartbox"><h4>USDG transfers per 5 minutes <span class="muted" style="font-size:13px">last hour</span></h4>${columns(H.buckets.map((b, i) => ({ x: `−${60 - i * 5}m`, v: b.n, tip: `${60 - i * 5}–${55 - i * 5} min ago: ${b.n.toLocaleString('en-US')} transfers, $${compact(b.vol)} moved` })), { label: 'USDG transfers per 5-minute window, last hour', xEvery: 3, head: ['Window', 'Transfers'], cell: (d) => [d.x, d.v.toLocaleString('en-US')] })}</div>
+    <div class="chartbox"><h4>USDC transfers per 5 minutes <span class="muted" style="font-size:13px">last hour</span></h4>${columns(H.buckets.map((b, i) => ({ x: `−${60 - i * 5}m`, v: b.n, tip: `${60 - i * 5}–${55 - i * 5} min ago: ${b.n.toLocaleString('en-US')} transfers, $${compact(b.vol)} moved` })), { label: 'USDC transfers per 5-minute window, last hour', xEvery: 3, head: ['Window', 'Transfers'], cell: (d) => [d.x, d.v.toLocaleString('en-US')] })}</div>
     <div class="chartbox"><h4>Contract</h4><dl class="kv">
-      <div><dt>Token</dt><dd>${esc(CH.usdg.name)} (${esc(CH.usdg.symbol)})</dd></div>
-      <div><dt>Decimals</dt><dd>${CH.usdg.decimals}</dd></div>
-      <div><dt>Address</dt><dd><code class="addr">${CH.usdg.address}</code><button class="copy" data-copy="${CH.usdg.address}" aria-label="Copy USDG contract address">${I.copy}</button></dd></div>
-      <div><dt>Network</dt><dd>Robinhood Chain mainnet, chain ID ${CH.id}</dd></div>
-      <div><dt>Issuer</dt><dd>Paxos (Global Dollar Network)</dd></div>
-    </dl><div class="btns" style="margin-top:14px">${btn(`View on explorer ${I.ne}`, CH.usdgUrl, 'ghost')}</div></div>
+      <div><dt>Token</dt><dd>${esc(CH.usdc.name)} (${esc(CH.usdc.symbol)})</dd></div>
+      <div><dt>Decimals</dt><dd>${CH.usdc.decimals}</dd></div>
+      <div><dt>Address</dt><dd><code class="addr">${CH.usdc.address}</code><button class="copy" data-copy="${CH.usdc.address}" aria-label="Copy USDC contract address">${I.copy}</button></dd></div>
+      <div><dt>Network</dt><dd>Base mainnet, chain ID ${CH.id}</dd></div>
+      <div><dt>Issuer</dt><dd>Circle</dd></div>
+    </dl><div class="btns" style="margin-top:14px">${btn(`View on Basescan ${I.ne}`, CH.usdcUrl, 'ghost')}</div></div>
   </div>
-  <p class="srcnote">${sourceNote('chain')}.</p>
+  <p class="srcnote">${sourceNote('chain')}. Transfer events come from the public node base-rpc.publicnode.com, because mainnet.base.org does not serve event logs.</p>
 </section>
 
 <section class="rail sec" id="spore">
   ${eyebrow('SPORE')}${title('SPORE,', 'the Sporelink token.')}
-  <p class="lead" style="max-width:720px">SPORE is the Sporelink token on Robinhood Chain. The figures below are read from its contract. Spore Points are separate: a score for creators with no cash value.</p>
-  <div style="margin-top:28px">${tiles([
-    ['Total supply', `${Math.round(SPORE.totalSupply).toLocaleString('en-US')}`, `${esc(SPORE.symbol)}, read from the contract`],
-    ['Decimals', String(SPORE.decimals), 'ERC-20'],
-    ['Network', 'Robinhood Chain', `chain ID ${CH.id}`],
-    ['Symbol', esc(SPORE.symbol), esc(SPORE.name)],
-  ])}</div>
-  <div class="chartbox" style="margin-top:16px"><h4>Contract</h4><dl class="kv">
+  <p class="lead" style="max-width:720px">SPORE is the Sporelink token, on Base. Its contract address is coming soon: it will be posted here and on <a class="link" href="https://x.com/usesporelink" target="_blank" rel="noopener">@usesporelink</a> when it is live. Until then, treat any address that claims to be SPORE as fake. Spore Points are separate: a score for creators with no cash value.</p>
+  <div class="chartbox" style="margin-top:28px"><h4>Contract</h4><dl class="kv">
       <div><dt>Token</dt><dd>${esc(SPORE.name)} (${esc(SPORE.symbol)})</dd></div>
-      <div><dt>Address</dt><dd><code class="addr">${SPORE.address}</code><button class="copy" data-copy="${SPORE.address}" aria-label="Copy the SPORE contract address">${I.copy}</button></dd></div>
-      <div><dt>Network</dt><dd>Robinhood Chain mainnet, chain ID ${CH.id}</dd></div>
-    </dl><div class="btns" style="margin-top:14px">${btn(`View on explorer ${I.ne}`, SPORE.url, 'ghost')}</div></div>
-  <p class="srcnote">${sourceNote('chain')}. Nothing on this site sells SPORE, and nothing here is financial advice.</p>
+      <div><dt>Address</dt><dd>${SPORE.address ? `<code class="addr">${SPORE.address}</code><button class="copy" data-copy="${SPORE.address}" aria-label="Copy the SPORE contract address">${I.copy}</button>` : 'Coming soon'}</dd></div>
+      <div><dt>Network</dt><dd>Base mainnet, chain ID ${CH.id}</dd></div>
+    </dl>${SPORE.url ? `<div class="btns" style="margin-top:14px">${btn(`View on Basescan ${I.ne}`, SPORE.url, 'ghost')}</div>` : ''}</div>
+  <p class="srcnote">Nothing on this site sells SPORE, and nothing here is financial advice.</p>
 </section>
 ${cta()}`,
 };

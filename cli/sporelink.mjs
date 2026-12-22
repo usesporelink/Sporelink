@@ -22,7 +22,7 @@ import { homedir } from 'node:os';
 import { join, basename } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 // how to call this program in messages: `sporelink` after npm install -g, else `node sporelink.mjs`
 const ME = /\.m?js$/.test(basename(process.argv[1] || '')) ? 'node sporelink.mjs' : 'sporelink';
 const HOME = process.env.SPORELINK_HOME || join(homedir(), '.sporelink');
@@ -31,8 +31,8 @@ const USAGE = join(HOME, 'usage.jsonl');
 const PIDFILE = join(HOME, 'gateway.pid');
 const LOGFILE = join(HOME, 'gateway.log');
 const UPSTREAM = (process.env.SPORELINK_UPSTREAM || 'https://openrouter.ai/api').replace(/\/$/, '');
-const RPC = process.env.SPORELINK_RPC || 'https://rpc.mainnet.chain.robinhood.com';
-const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168'; // Global Dollar (USDG) on Robinhood Chain, 6 decimals
+const RPC = process.env.SPORELINK_RPC || 'https://mainnet.base.org';
+const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USD Coin (USDC) on Base, issued by Circle, 6 decimals
 const ROUTES = {
   balanced: null, // OpenRouter's default: weighs price, throughput, latency and uptime
   price: { sort: 'price' },
@@ -257,9 +257,9 @@ ${bold('Launch tools through the gateway')}
   claude [args]                    Claude Code
   codex [args]                     OpenAI Codex CLI
 
-${bold('Robinhood Chain')}
+${bold('Base')}
   chain                            live block, gas and transaction rate
-  usdg <0xaddress>                 USDG balance of an address
+  usdc <0xaddress>                 USDC balance of an address
 
 status, keys and usage also take --json.
 
@@ -417,7 +417,7 @@ Config and usage log live in ${HOME}`);
     for (let i = 0; i < 20; i += 5) sample.push(...(await Promise.all([0, 1, 2, 3, 4].map((j) => block(n - i - j)))));
     const txs = sample.reduce((s, blk) => s + blk.transactions.length, 0);
     const span = parseInt(sample[0].timestamp, 16) - parseInt(sample[19].timestamp, 16) || 1;
-    console.log(`${bold('Robinhood Chain')} ${dim(`chain ${parseInt(id, 16)}`)}`);
+    console.log(`${bold('Base')} ${dim(`chain ${parseInt(id, 16)}`)}`);
     console.log(`block      ${n.toLocaleString()}`);
     console.log(`block time ${secs.toFixed(3)} s ${dim('(average of the last 200 blocks)')}`);
     console.log(`gas price  ${(parseInt(gas, 16) / 1e9).toFixed(4)} gwei`);
@@ -425,16 +425,19 @@ Config and usage log live in ${HOME}`);
     console.log(dim(`read live from ${RPC} in ${Date.now() - t0} ms`));
   },
 
-  async usdg(a) {
+  async usdc(a) {
     const addr = a._[0];
-    if (!/^0x[0-9a-fA-F]{40}$/.test(addr || '')) die(`Give a 0x address: ${ME} usdg 0x...`);
+    if (!/^0x[0-9a-fA-F]{40}$/.test(addr || '')) die(`Give a 0x address: ${ME} usdc 0x...`);
     const data = '0x70a08231' + addr.slice(2).toLowerCase().padStart(64, '0');
-    const [bal, sup] = await Promise.all([rpc('eth_call', [{ to: USDG, data }, 'latest']), rpc('eth_call', [{ to: USDG, data: '0x18160ddd' }, 'latest'])]);
+    const [bal, sup] = await Promise.all([rpc('eth_call', [{ to: USDC, data }, 'latest']), rpc('eth_call', [{ to: USDC, data: '0x18160ddd' }, 'latest'])]);
     const v = Number(BigInt(bal)) / 1e6;
-    console.log(`${bold('USDG')} balance of ${addr}`);
-    console.log(`${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} USDG`);
-    console.log(dim(`total supply ${(Number(BigInt(sup)) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 0 })} USDG · contract ${USDG} · Robinhood Chain`));
+    console.log(`${bold('USDC')} balance of ${addr}`);
+    console.log(`${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} USDC`);
+    console.log(dim(`total supply ${(Number(BigInt(sup)) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 0 })} USDC · contract ${USDC} · Base`));
   },
+
+  // Sporelink moved from Robinhood Chain to Base in 1.2.0
+  async usdg() { die(`usdg was removed in 1.2.0: Sporelink now runs on Base. Use: ${ME} usdc 0x...`); },
 };
 
 async function block(n) {
@@ -451,9 +454,9 @@ async function rpc(method, params = []) {
     const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': `sporelink-gateway/${VERSION}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).catch((e) => ({ ok: false, status: e.message }));
     if (r.ok) { const j = await r.json(); if (j.error) die(`${method}: ${j.error.message}`); return j.result; }
     if (r.status === 429) { await new Promise((ok) => setTimeout(ok, 1500 * (i + 1))); continue; }
-    die(`Robinhood Chain RPC answered ${r.status}`);
+    die(`Base RPC answered ${r.status}`);
   }
-  die('Robinhood Chain RPC is rate limiting; try again in a minute.');
+  die('Base RPC is rate limiting; try again in a minute.');
 }
 
 function readStdin() {

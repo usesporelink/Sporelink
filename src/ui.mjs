@@ -110,8 +110,8 @@ export function modelsSection({ heading = true, note = '' } = {}) {
 export const REAL_STATS = [
   { label: 'AI models priced', value: MARKET.models, fmt: 'int', live: 'market.models:int' },
   { label: 'Inference providers', value: MARKET.providers, fmt: 'int', live: 'market.providers:int' },
-  { label: 'USDG on Robinhood Chain', value: CH.usdg.totalSupply, fmt: 'usdM', live: 'usdg.supply:usdM' },
-  { label: 'USDG transfers, last hour', value: CH.usdg.hour.transfers, fmt: 'int', live: 'usdg.transfers:int' },
+  { label: 'USDC on Base', value: CH.usdc.totalSupply, fmt: 'usdB', live: 'usdc.supply:usdBig' },
+  { label: 'USDC transfers, last hour', value: CH.usdc.hour.transfers, fmt: 'int', live: 'usdc.transfers:int' },
 ];
 export function statsBand(list = REAL_STATS, note = `<span data-live-src>${sourceNote()}.</span>`) {
   return `<div class="band rail${list.length === 3 ? ' c3' : ''}" data-tally>${list.map((s) => `<div class="fig"><p>${s.label}</p><span class="val" data-v="${s.value}" data-f="${s.fmt}"${s.live ? ` data-live="${s.live}"` : ''}>${fmtStat(s.value, s.fmt)}</span></div>`).join('')}${note ? `<p class="srcnote band-note">${note}</p>` : ''}</div>`;
@@ -122,6 +122,7 @@ export function fmtStat(v, f) {
   if (f === 'usdK') return '$' + (v / 1000).toFixed(1) + 'K';
   if (f === 'M') return (v / 1e6).toFixed(1) + 'M';
   if (f === 'usdM') return '$' + (v / 1e6).toFixed(1) + 'M';
+  if (f === 'usdB') return '$' + +(v / 1e9).toFixed(2) + 'B';
   return Math.round(v).toLocaleString('en-US');
 }
 
@@ -185,8 +186,8 @@ export function header() {
 </div>`;
 }
 
-// SPORE contract address with copy and explorer buttons
-export const caPill = (cls = '') => `<div class="ca ${cls}"><span class="ca-k">$${SPORE.symbol}</span><span class="ca-l">CA</span><code class="ca-a" title="${SPORE.address}"><span class="ca-full">${SPORE.address}</span><span class="ca-short">${SPORE.address.slice(0, 8)}…${SPORE.address.slice(-6)}</span></code><button class="copy ca-c" type="button" data-copy="${SPORE.address}" aria-label="Copy the ${SPORE.symbol} contract address">${I.copy}</button><a class="ca-x" href="${SPORE.url}" target="_blank" rel="noopener" aria-label="${SPORE.symbol} on Blockscout">${I.ne}</a></div>`;
+// SPORE contract address with copy and explorer buttons, or "coming soon" until the address is out
+export const caPill = (cls = '') => !SPORE.address ? `<div class="ca ca-soon ${cls}"><span class="ca-k">$${SPORE.symbol}</span><span class="ca-l">CA</span><span class="ca-a">Coming soon on Base</span></div>` : `<div class="ca ${cls}"><span class="ca-k">$${SPORE.symbol}</span><span class="ca-l">CA</span><code class="ca-a" title="${SPORE.address}"><span class="ca-full">${SPORE.address}</span><span class="ca-short">${SPORE.address.slice(0, 8)}…${SPORE.address.slice(-6)}</span></code><button class="copy ca-c" type="button" data-copy="${SPORE.address}" aria-label="Copy the ${SPORE.symbol} contract address">${I.copy}</button><a class="ca-x" href="${SPORE.url}" target="_blank" rel="noopener" aria-label="${SPORE.symbol} on Basescan">${I.ne}</a></div>`;
 
 export function footer() {
   return `<footer class="foot">
@@ -194,7 +195,7 @@ export function footer() {
     <div class="foot-brand">${logo()}<p>The open intelligence network.</p></div>
     ${FOOTER.map((c) => `<div class="foot-col"><h4>${c.title}</h4>${c.links.map(([l, h, e]) => `<a href="${u(h)}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}${ext(e)}</a>`).join('')}</div>`).join('')}
   </div>
-  <div class="rail foot-ca"><span>${SPORE.symbol} on Robinhood Chain</span>${caPill('ca-sm')}</div>
+  <div class="rail foot-ca"><span>Built on Base</span>${caPill('ca-sm')}</div>
   <div class="rail foot-bar"><span>© 2026 ${BRAND}</span><span class="foot-r">${socials()}<span class="seg" role="group" aria-label="Theme"><button data-set-theme="light" aria-label="Light theme">${I.sun}</button><button data-set-theme="dark" aria-label="Dark theme">${I.moon}</button></span></span></div>
   <div class="foot-art" aria-hidden="true"><img class="day" src="${u('assets/art/valley-day.svg')}" alt="" loading="lazy"><img class="night" src="${u('assets/art/valley-night.svg')}" alt="" loading="lazy"><img class="foot-m m1" src="${u('assets/art/m-bandana.svg')}" alt=""><img class="foot-m m2" src="${u('assets/art/m-sleepy.svg')}" alt=""><img class="foot-m m3" src="${u('assets/art/m-ochre.svg')}" alt=""></div>
 </footer>`;
@@ -234,7 +235,7 @@ export function page({ title: t, desc, body, depth = 0, bodyClass = '', banner =
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(full)}</title>${path === 'index.html' ? `\n<link rel="artifact-thumbnail" href="thumb.png">` : ''}
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
-<meta name="claude:search" content="${esc(`${BRAND} is an open intelligence network built around Robinhood Chain. Live on the site: a Claude chat, an agent launcher, a shared network where people publish AI agents and run each other’s agents on their own Claude, Spore Points for creators (no cash value), Groves (teams of creators), a live count of who is online, real prices for every AI model on the market, and live Robinhood Chain and USDG figures. The Sporelink Gateway is a free, open-source local AI router (one Node.js file) that runs an OpenAI- and Anthropic-compatible endpoint on port 8377 and routes through OpenRouter with the user's own key. Illustrated with a watercolour mushroom forest and a round mushroom mascot.`)}">
+<meta name="claude:search" content="${esc(`${BRAND} is an open intelligence network built on Base. Live on the site: a Claude chat, an agent launcher, a shared network where people publish AI agents and run each other’s agents on their own Claude, Spore Points for creators (no cash value), Groves (teams of creators), a live count of who is online, real prices for every AI model on the market, and live Base and USDC figures. The Sporelink Gateway is a free, open-source local AI router (one Node.js file) that runs an OpenAI- and Anthropic-compatible endpoint on port 8377 and routes through OpenRouter with the user's own key. Illustrated with a watercolour mushroom forest and a round mushroom mascot.`)}">
 <meta name="description" content="${esc(description)}">
 ${NOINDEX.includes(path) ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="website">

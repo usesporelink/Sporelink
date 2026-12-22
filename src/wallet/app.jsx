@@ -5,16 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PrivyProvider, usePrivy, useLogin, useLogout, useWallets, useConnectWallet } from '@privy-io/react-auth';
-import { defineChain, toHex } from 'viem';
+import { toHex } from 'viem';
 import { mainnet, base, arbitrum, optimism } from 'viem/chains';
-
-export const robinhoodChain = defineChain({
-  id: 4663,
-  name: 'Robinhood Chain',
-  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-  rpcUrls: { default: { http: ['https://rpc.mainnet.chain.robinhood.com'] } },
-  blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } },
-});
 
 const isDark = () => {
   const t = document.documentElement.dataset.theme;
@@ -82,8 +74,8 @@ function Root({ appId, logo, root, api }) {
           walletChainType: 'ethereum-only',
           walletList: ['detected_ethereum_wallets', 'metamask', 'coinbase_wallet', 'rainbow', 'okx_wallet', 'zerion', 'wallet_connect'],
         },
-        defaultChain: robinhoodChain,
-        supportedChains: [robinhoodChain, mainnet, base, arbitrum, optimism],
+        defaultChain: base,
+        supportedChains: [base, mainnet, arbitrum, optimism],
         embeddedWallets: { ethereum: { createOnLogin: 'off' } },
         legal: { termsAndConditionsUrl: root + 'terms.html', privacyPolicyUrl: root + 'privacy-policy.html' },
       }}

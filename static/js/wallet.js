@@ -1,7 +1,7 @@
 // Connect wallet: sign in with a wallet through Privy, on usesporelink.com.
 // The Privy code (assets/js/wallet/, from src/wallet/app.jsx) loads only when someone presses
 // Connect wallet, or when they signed in on an earlier visit. Inside the Claude artifact and on
-// other hosts the button stays hidden. Balances are read from the Robinhood Chain public RPC.
+// other hosts the button stays hidden. Balances are read from the Base public RPC.
 // Nothing here asks the wallet to send a transaction. window.SLW lets sbnet.js (the network) connect
 // the wallet and ask it to sign the free sign-in message.
 (() => {
@@ -11,10 +11,9 @@
   if (!btns.length) return;
 
   const APP_ID = 'cmxnfhb5501ez0glhzv2pxc5m';
-  const RPC = 'https://rpc.mainnet.chain.robinhood.com';
-  const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
-  const SPORE = '0xe09b7b82015551f961ad2ea0100409d5e30de3ee';
-  const EXPLORER = 'https://robinhoodchain.blockscout.com/address/';
+  const RPC = 'https://mainnet.base.org';
+  const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USD Coin on Base
+  const EXPLORER = 'https://basescan.org/address/';
   const KEY = 'sl-wallet';
   const JS = new URL('.', document.currentScript.src);
   const ROOT = new URL(document.body.dataset.root || './', location.href).href;
@@ -100,11 +99,12 @@
   top.append(el('span', 'wm-dot'), mAddr, copy);
   const rows = el('dl', 'wm-bal');
   const row = (name) => { const d = el('div'); const v = el('dd', null, '…'); d.append(el('dt', null, name), v); rows.append(d); return v; };
-  const vSpore = row('SPORE');
-  const vUsdg = row('USDG');
+  const vUsdc = row('USDC');
   const vEth = row('ETH');
-  const note = el('p', 'wm-note', 'Robinhood Chain, read live from the public RPC.');
-  const explorer = el('a', 'wm-link', 'View on Blockscout ↗');
+  const vSpore = row('SPORE');
+  vSpore.textContent = 'CA coming soon';
+  const note = el('p', 'wm-note', 'Base, read live from the public RPC.');
+  const explorer = el('a', 'wm-link', 'View on Basescan ↗');
   explorer.target = '_blank';
   explorer.rel = 'noopener';
   const out = el('button', 'btn btn-ghost btn-sm wm-out', 'Disconnect');
@@ -149,11 +149,9 @@
     return n.toLocaleString('en-US', { maximumFractionDigits: max, minimumFractionDigits: n > 0 && n < 1 ? Math.min(max, 2) : 0 });
   };
   const balances = (a) => {
-    vUsdg.textContent = '…'; vEth.textContent = '…'; vSpore.textContent = '…';
-    rpc('eth_call', [{ to: SPORE, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
-      .then((v) => { vSpore.textContent = units(v, 18, 2); }).catch(() => { vSpore.textContent = 'not available'; });
-    rpc('eth_call', [{ to: USDG, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
-      .then((v) => { vUsdg.textContent = units(v, 6, 2); }).catch(() => { vUsdg.textContent = 'not available'; });
+    vUsdc.textContent = '…'; vEth.textContent = '…';
+    rpc('eth_call', [{ to: USDC, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest'])
+      .then((v) => { vUsdc.textContent = units(v, 6, 2); }).catch(() => { vUsdc.textContent = 'not available'; });
     rpc('eth_getBalance', [a, 'latest'])
       .then((v) => { vEth.textContent = units(v, 18, 6); }).catch(() => { vEth.textContent = 'not available'; });
   };

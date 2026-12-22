@@ -13,7 +13,7 @@
   const CFG = {
     url: 'https://bgykajvcedhfsdhophbe.supabase.co',
     key: 'sb_publishable_OVXpgY1EbktyoU5fuTnxqQ_m3KkfTOM',
-    chainId: 4663, // Robinhood Chain, named in the sign-in message
+    chainId: 8453, // Base, named in the sign-in message
   };
   const JS = new URL('.', document.currentScript.src);
   const toast = (m) => (window.slToast ? window.slToast(m) : null);

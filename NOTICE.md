@@ -26,10 +26,10 @@ The build bundles the wallet sign-in (`src/wallet/app.jsx`) into `dist/assets/js
 ## Data
 
 - Model prices, providers, context windows and uptime: the public [OpenRouter API](https://openrouter.ai/docs), read by `tools/fetch-models.mjs`.
-- Robinhood Chain blocks, gas, transactions and USDG supply and transfers: the public Robinhood Chain RPC, read by `tools/fetch-chain.py`.
+- Base blocks, gas, transactions and USDC supply: the public Base RPC (`mainnet.base.org`). USDC transfers: the public node `base-rpc.publicnode.com`. Both read by `tools/fetch-chain.py`.
 
 Each figure is shown with the time it was read.
 
 ## Third parties
 
-Sporelink is independent. It is not affiliated with or endorsed by Anthropic, OpenRouter, Robinhood, Paxos, Privy, or any AI lab or provider named or shown on the site.
+Sporelink is independent. It is not affiliated with or endorsed by Anthropic, OpenRouter, Base, Coinbase, Circle, Privy, or any AI lab or provider named or shown on the site.

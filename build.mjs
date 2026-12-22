@@ -193,6 +193,10 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.mjs')).sort()) {
     count++;
   }
 }
+// moved pages: a small page that sends readers on, for links already shared
+for (const [from, to, what] of [['blog/usdg-on-robinhood-chain.html', 'built-on-base.html', 'Sporelink is now built on Base']]) {
+  write(from, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${SITE_URL}${path.posix.join(path.posix.dirname(from), to)}"><title>${what}</title></head><body><p><a href="${to}">${what}</a></p></body></html>\n`);
+}
 // sitemap.xml and robots.txt, for the public copy at SITE_URL
 const today = new Date().toISOString().slice(0, 10);
 listed.sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));

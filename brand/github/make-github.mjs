@@ -258,7 +258,7 @@ const buildDiag = `<!doctype html><html><head><style>${css}${diagCss}
  <div class="box st out"><div class="n">5</div><h4>dist/</h4><div class="files"><code>50 pages</code><code>assets/</code><code>assets/cli/</code></div><p>Published as a Claude artifact, or served by any static host.</p></div>
 </div>
 <div class="side">
- <div class="box">${mas({ id: 'b1', costume: 'glasses', cap: 'ochre', look: 'up' }, 'height:58px;width:54px')}<div><h4>Fresh numbers</h4><p><code>npm run data</code> pulls <code>data/models.json</code> from the OpenRouter API and <code>data/chain.json</code> from the Robinhood Chain RPC. No keys needed.</p></div></div>
+ <div class="box">${mas({ id: 'b1', costume: 'glasses', cap: 'ochre', look: 'up' }, 'height:58px;width:54px')}<div><h4>Fresh numbers</h4><p><code>npm run data</code> pulls <code>data/models.json</code> from the OpenRouter API and <code>data/chain.json</code> from the Base public RPC. No keys needed.</p></div></div>
  <div class="box">${mas({ id: 'b2', costume: 'shades', cap: 'moss', look: 'lost' }, 'height:58px;width:54px')}<div><h4>Cached art</h4><p>Rasterized art is cached in <code>.cache/</code>, so rebuilds take seconds. Without Playwright the build keeps the SVG art.</p></div></div>
 </div>
 </div></body></html>`;
@@ -310,7 +310,7 @@ async function shoot(html, sel, out, w = 1300, scale = 2) {
 const quick = runCli(['keys add my-agent --budget 2 --route price', 'keys add private-bot --private', 'keys add reviewer --models anthropic/claude-sonnet-5.5,openai/gpt-6.2-sol', 'keys', 'start'], { OPENROUTER_API_KEY: 'sk-or-placeholder-for-this-picture' });
 await shoot(terminal('sporelink — keys and start', quick, 1180), '#t', 'term-keys-start', 1240);
 await shoot(terminal('sporelink — the market', runCli(['models --sort new --limit 10']), 980), '#t', 'term-models', 1040);
-await shoot(terminal('sporelink — Robinhood Chain', runCli(['chain']), 980), '#t', 'term-chain', 1040);
+await shoot(terminal('sporelink — Base', runCli(['chain']), 980), '#t', 'term-chain', 1040);
 await shoot(terminal('sporelink — help', runCli(['help']), 1080), '#t', 'term-help', 1140);
 await shoot(gwBanner, '#g', 'gateway-banner', 1300);
 await shoot(gwFlow, '#f', 'gateway-flow', 1300);

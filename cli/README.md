@@ -44,11 +44,11 @@ sporelink claude           # Claude Code through the gateway
 sporelink codex            # OpenAI Codex CLI through the gateway
 ```
 
-## Robinhood Chain
+## Base
 
 ```
-sporelink chain            # live block, block time, gas and transaction rate
-sporelink usdg 0x...       # USDG balance of an address
+sporelink chain            # live Base block, block time, gas and transaction rate
+sporelink usdc 0x...       # USDC balance of an address on Base
 ```
 
 Run `sporelink help` for every command. Config and the usage log live in `~/.sporelink`

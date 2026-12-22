@@ -24,7 +24,7 @@ const COMMANDS = [
   ['models [search]', 'Search the live market: --sort price|context|new, --limit, --all for variants.'],
   ['usage', 'Requests, tokens and cost per key, per model and per provider, from your local log. --days.'],
   ['claude / codex', 'Start Claude Code or the Codex CLI already pointed at the gateway, starting it if needed.'],
-  ['chain / usdg <address>', 'Live Robinhood Chain block, block time, gas and transaction rate; the USDG balance of an address.'],
+  ['chain / usdc <address>', 'Live Base block, block time, gas and transaction rate; the USDC balance of an address on Base.'],
 ];
 
 const termHero = terminal([
@@ -65,7 +65,7 @@ ${cardx({ ic: 'grid', t: 'Model and provider allowlists', p: 'Limit a key to the
 ${cardx({ ic: 'chart', t: 'Usage on your disk', p: 'Model, provider, tokens, cost and time of every request in ~/.sporelink/usage.jsonl. Summed with sporelink usage.' })}
 ${cardx({ ic: 'plug', t: 'Both API formats', p: 'OpenAI chat completions, responses, completions and embeddings, plus Anthropic messages. Streaming passes straight through.' })}
 ${cardx({ ic: 'laptop', t: 'One-command launchers', p: 'sporelink claude and sporelink codex start your coding agent already pointed at the gateway.' })}
-${cardx({ ic: 'server', t: 'Robinhood Chain built in', p: 'sporelink chain reads the live block, gas and transaction rate; sporelink usdg checks a USDG balance.' })}
+${cardx({ ic: 'server', t: 'Base built in', p: 'sporelink chain reads the live Base block, gas and transaction rate; sporelink usdc checks a USDC balance.' })}
 </div>`)}
 
 ${sec(`${head('Commands', 'Everything it can do,', 'one table.')}
@@ -122,7 +122,7 @@ ${cardx({ ic: 'spark', t: 'Your agents', p: alt('Launch, run and publish agents,
 ${cardx({ ic: 'user', t: 'The live network', p: 'Who is online, every published agent and the Spore Points leaderboard.', href: 'network.html', go: 'Open' })}
 ${cardx({ ic: 'route', t: 'Gateway control', p: alt('Install, start, stop and configure the Sporelink Gateway without a terminal.', 'In the app installed from Claude: install, start and stop the Sporelink Gateway without a terminal.'), href: '#panel', go: 'Open' })}
 ${cardx({ ic: 'chart', t: 'Live prices', p: `Every model in the market at the cheapest provider’s price: ${MARKET.models} of them.`, href: 'prices.html', go: 'Open' })}
-${cardx({ ic: 'server', t: 'Robinhood Chain', p: 'Blocks, gas, transactions and USDG, from the chain itself.', href: 'stats.html#chain', go: 'Open' })}
+${cardx({ ic: 'server', t: 'Base', p: 'Blocks, gas, transactions and USDC, from the chain itself.', href: 'stats.html#chain', go: 'Open' })}
 </div>`)}
 
 ${faq([

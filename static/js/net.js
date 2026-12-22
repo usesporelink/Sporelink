@@ -58,7 +58,7 @@
         if (t.dataset.v != null) t.dataset.v = String(v);
         t.textContent = FMT[f](v);
       });
-      const note = `Live feed, updated ${stamp(d.at)}: model data from OpenRouter’s public API (${stamp(d.marketAt)}), chain data from Robinhood Chain’s public RPC (${stamp(d.chainAt)}).`;
+      const note = `Live feed, updated ${stamp(d.at)}: model data from OpenRouter’s public API (${stamp(d.marketAt)}), chain data from Base’s public RPC (${stamp(d.chainAt)}).`;
       $$('[data-live-src]').forEach((n) => { n.textContent = note; });
       $$('[data-live-note]').forEach((n) => { n.textContent = `${note} Charts below are from the snapshot this page was built with.`; n.hidden = false; });
     }, () => {});

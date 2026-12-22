@@ -141,7 +141,7 @@
   });
 
   // ---------- tallies ----------
-  const fmt = (v, f) => f === 'T' ? v.toFixed(1) + 'T' : f === 'plus' ? Math.round(v) + '+' : f === 'usdK' ? '$' + (v / 1000).toFixed(1) + 'K' : f === 'M' ? (v / 1e6).toFixed(1) + 'M' : f === 'usdM' ? '$' + (v / 1e6).toFixed(1) + 'M' : f === 'usd' ? '$' + Math.round(v).toLocaleString('en-US') : f === 'pct' ? Math.round(v) + '%' : Math.round(v).toLocaleString('en-US');
+  const fmt = (v, f) => f === 'T' ? v.toFixed(1) + 'T' : f === 'plus' ? Math.round(v) + '+' : f === 'usdK' ? '$' + (v / 1000).toFixed(1) + 'K' : f === 'M' ? (v / 1e6).toFixed(1) + 'M' : f === 'usdM' ? '$' + (v / 1e6).toFixed(1) + 'M' : f === 'usdB' ? '$' + +(v / 1e9).toFixed(2) + 'B' : f === 'usd' ? '$' + Math.round(v).toLocaleString('en-US') : f === 'pct' ? Math.round(v) + '%' : Math.round(v).toLocaleString('en-US');
   safe('tally', () => {
     $$('[data-tally]').forEach((band) => {
       const vals = $$('.val', band);
@@ -370,7 +370,7 @@
       const DUR = 7000;
       const scripts = {
         chain: async (s) => { $$('.chartm i', s).forEach((b) => b.style.setProperty('--g', 0)); await sleep(80); $$('.chartm i', s).forEach((b, k) => setTimeout(() => b.style.setProperty('--g', 1), k * 40)); },
-        usdg: async (s) => { $$('.chartm i', s).forEach((b) => b.style.setProperty('--g', 0)); await sleep(80); $$('.chartm i', s).forEach((b, k) => setTimeout(() => b.style.setProperty('--g', 1), k * 60)); },
+        usdc: async (s) => { $$('.chartm i', s).forEach((b) => b.style.setProperty('--g', 0)); await sleep(80); $$('.chartm i', s).forEach((b, k) => setTimeout(() => b.style.setProperty('--g', 1), k * 60)); },
         models: async (s, alive) => { const rows = $$('tbody tr', s); for (const r of rows) { if (!alive()) return; r.style.background = '#dcf1ec'; await sleep(500); r.style.background = ''; } },
         providers: async (s) => { $$('.bar i', s).forEach((b) => { const w = b.dataset.w; b.style.width = '0'; setTimeout(() => (b.style.width = w), 120); b.style.transition = 'width .9s cubic-bezier(.2,.7,.2,1)'; }); },
       };

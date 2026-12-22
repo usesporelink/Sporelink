@@ -3,7 +3,7 @@ name: Build
 # Builds every page on each push and pull request. On main, the site is also published to
 # GitHub Pages (usesporelink.com) once Pages is turned on with "GitHub Actions" as its source.
 # On main it first fetches fresh market and chain data, and it runs again every 3 hours, so the
-# prices and Robinhood Chain figures on usesporelink.com stay current. Pull requests use the
+# prices and Base figures on usesporelink.com stay current. Pull requests use the
 # snapshot committed in data/. Each run on main also reads the network database (Supabase).
 
 on:

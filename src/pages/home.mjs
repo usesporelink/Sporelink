@@ -8,13 +8,13 @@ import { BRAND } from '../data.mjs';
 const cursorSVG = `<svg class="mcursor" viewBox="0 0 12 16"><path d="M1 1v12l3-3 2.4 5 2-1-2.3-4.8H10z" fill="#111" stroke="#fff" stroke-width="1"/></svg>`;
 const side = (on) => `<div class="side"><div class="lg">${markSVG()}SPORELINK <span style="font:500 8px var(--f-ui);color:#587370;margin-left:auto">Live ▾</span></div>
   <b>Market</b><span class="${on === 'models' ? 'on' : ''}">Models</span><span class="${on === 'providers' ? 'on' : ''}">Providers</span>
-  <b>Robinhood Chain</b><span class="${on === 'chain' ? 'on' : ''}">Blocks</span><span class="${on === 'usdg' ? 'on' : ''}">USDG</span></div>`;
+  <b>Base</b><span class="${on === 'chain' ? 'on' : ''}">Blocks</span><span class="${on === 'usdc' ? 'on' : ''}">USDC</span></div>`;
 
 function gatewayMock() {
   const top = MODELS.filter((m) => m.prov).slice(0, 5);
   const provs = PROVIDERS.slice(0, 5), pmax = provs[0][1];
   const blocks = CH.recent.slice(-24), bmax = Math.max(...blocks.map((b) => b.tx - 1), 1);
-  const H = CH.usdg.hour, umax = Math.max(...H.buckets.map((b) => b.n));
+  const H = CH.usdc.hour, umax = Math.max(...H.buckets.map((b) => b.n));
   return `<div class="win" data-mock="gateway" data-rv>
   <div class="win-h"><i></i><i></i><i></i><span>SporeStats · real data, ${esc(MARKET.when)}</span></div>
   <div class="win-b">
@@ -26,16 +26,16 @@ function gatewayMock() {
       <table class="tb"><thead><tr><th>Provider</th><th>Share of models</th><th>Models</th></tr></thead><tbody>
       ${provs.map(([n, c]) => `<tr><td><span class="tbm">${provBadge(n, 16)}<span>${esc(n)}</span></span></td><td><div class="bar"><i data-w="${Math.round((c / pmax) * 100)}%"></i></div></td><td>${c}</td></tr>`).join('')}
       </tbody></table></div></div>
-    <div class="scr" data-s="chain">${side('chain')}<div class="mn"><h5>Robinhood Chain</h5><p class="s">The chain Sporelink is built around. Block ${CH.block.toLocaleString('en-US')}.</p>
+    <div class="scr" data-s="chain">${side('chain')}<div class="mn"><h5>Base</h5><p class="s">The chain Sporelink is built on. Block ${CH.block.toLocaleString('en-US')}.</p>
       <div class="tiles4"><div><small>Block time</small><b>${CH.blockSec.toFixed(2)} s</b></div><div><small>Gas price</small><b>${+CH.gwei.toFixed(3)} gwei</b></div><div><small>Tx / second</small><b>${CH.tps}</b></div><div><small>Chain ID</small><b>${CH.id}</b></div></div>
       <div class="chartm">${blocks.map((b) => `<i style="--h:${Math.max(3, Math.round(((b.tx - 1) / bmax) * 100))}%"></i>`).join('')}</div>
       <p class="s" style="margin-top:6px">User transactions in each of the last 24 blocks</p></div></div>
-    <div class="scr" data-s="usdg">${side('usdg')}<div class="mn"><h5>USDG</h5><p class="s">The Paxos dollar stablecoin on Robinhood Chain.</p>
-      <div class="tiles4"><div><small>Supply</small><b>$${big(CH.usdg.totalSupply)}</b></div><div><small>Transfers, 1h</small><b>${big(H.transfers)}</b></div><div><small>Volume, 1h</small><b>$${big(H.volume)}</b></div><div><small>Senders, 1h</small><b>${big(H.senders)}</b></div></div>
+    <div class="scr" data-s="usdc">${side('usdc')}<div class="mn"><h5>USDC</h5><p class="s">The Circle dollar stablecoin on Base.</p>
+      <div class="tiles4"><div><small>Supply</small><b>$${big(CH.usdc.totalSupply)}</b></div><div><small>Transfers, 1h</small><b>${big(H.transfers)}</b></div><div><small>Volume, 1h</small><b>$${big(H.volume)}</b></div><div><small>Senders, 1h</small><b>${big(H.senders)}</b></div></div>
       <div class="chartm">${H.buckets.map((b) => `<i style="--h:${Math.max(3, Math.round((b.n / umax) * 100))}%"></i>`).join('')}</div>
-      <p class="s" style="margin-top:6px">USDG transfers per 5 minutes, last hour</p></div></div>
+      <p class="s" style="margin-top:6px">USDC transfers per 5 minutes, last hour</p></div></div>
   </div>
-  <div class="win-tabs" role="tablist">${['Models', 'Providers', 'Robinhood Chain', 'USDG'].map((t, i) => `<button role="tab" aria-selected="${!i}">${t}</button>`).join('')}</div>
+  <div class="win-tabs" role="tablist">${['Models', 'Providers', 'Base', 'USDC'].map((t, i) => `<button role="tab" aria-selected="${!i}">${t}</button>`).join('')}</div>
 </div>`;
 }
 
@@ -44,7 +44,7 @@ function desktopMock() {
   <div class="win-h"><i></i><i></i><i></i><span>Sporelink chat · live</span></div>
   <div class="win-b chat-b"><div class="dapp"><div class="rail-i"><i></i><i class="r"></i><i></i><i></i></div>
     <div class="dcenter"><div class="dsky"><img src="${u('assets/art/panel-sky.svg')}" alt="">
-      <div class="hello"><div class="lg">${markSVG()}SPORELINK</div><p data-chat-hint>Ask anything. Answers come from Claude, live.</p><div class="chips2"><button type="button" data-chat-q>What is Robinhood Chain?</button><button type="button" data-chat-q>Explain USDG in one line</button></div></div>
+      <div class="hello"><div class="lg">${markSVG()}SPORELINK</div><p data-chat-hint>Ask anything. Answers come from Claude, live.</p><div class="chips2"><button type="button" data-chat-q>What is Base?</button><button type="button" data-chat-q>Explain USDC in one line</button></div></div>
       <div class="conv chat" hidden><div class="msgs" data-chat-log aria-live="polite"></div></div>
     </div>
     <form class="composer" data-chat-form><label class="sr" for="chat-in">Message</label><textarea id="chat-in" rows="1" maxlength="2000" placeholder="Message Claude" autocomplete="off"></textarea><div class="chips"><span>Claude</span><span data-chat-state>Live</span><button type="submit" class="go" aria-label="Send">↑</button></div></form></div>
