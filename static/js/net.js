@@ -154,6 +154,150 @@
     return [...g.values()].sort((a, b) => b.points - a.points || b.members.length - a.members.length);
   };
 
+  // ---------- SPORE: creator wallets, holder badges and tips (usesporelink.com) ----------
+  // A creator shows a wallet on their profile by signing a free message with it (src/net/sb.mjs).
+  // Every visitor's browser checks that signature, then reads the wallet's SPORE balance from
+  // Base's public RPC: the badge shows while the wallet holds SPORE. A tip is a plain SPORE
+  // transfer from the tipper's wallet to that one, approved in their wallet; Sporelink holds nothing.
+  const SPORE_CA = '0x3e39Be8AAFf44444ED9866e68ae9012cbd4dCCCC';
+  const BASE_RPC = 'https://mainnet.base.org';
+  const BASESCAN = 'https://basescan.org';
+  const E18 = 10n ** 18n;
+  const isAddr = (a) => typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a);
+  const shortA = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+  const VERIFIED = new Map(); // `${creator}|${wallet}|${signature}` -> true or false
+  const HOLD = new Map(); // lowercased wallet -> { v: SPORE balance in wei (BigInt) or null, at }
+  const rpcBatch = async (calls) => {
+    const r = await fetch(BASE_RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(calls.map(([method, params], id) => ({ jsonrpc: '2.0', id, method, params }))) });
+    const j = await r.json(); const out = []; (Array.isArray(j) ? j : [j]).forEach((x) => { if (x && typeof x.id === 'number') out[x.id] = x; }); return out;
+  };
+  const big0 = (x) => (x && typeof x.result === 'string' ? BigInt(x.result === '0x' ? '0x0' : x.result) : null);
+  const balCall = (a) => ['eth_call', [{ to: SPORE_CA, data: `0x70a08231${a.slice(2).toLowerCase().padStart(64, '0')}` }, 'latest']];
+  const readSpore = async (addrs) => {
+    for (let i = 0; i < addrs.length; i += 20) {
+      const part = addrs.slice(i, i + 20);
+      const res = await rpcBatch(part.map(balCall)).catch(() => []);
+      part.forEach((a, k) => { const v = big0(res[k]); HOLD.set(a.toLowerCase(), { v: v != null ? v : (HOLD.get(a.toLowerCase()) || {}).v ?? null, at: Date.now() }); });
+    }
+  };
+  const fmtSpore = (v) => {
+    const n = Number(v / E18) + Number((v % E18) / 10n ** 12n) / 1e6;
+    return n.toLocaleString('en-US', { maximumFractionDigits: n < 1 ? 6 : 2 });
+  };
+  const toWei = (s) => { const [w, f = ''] = s.split('.'); return BigInt(w || '0') * E18 + BigInt((f + '0'.repeat(18)).slice(0, 18)); };
+  const vkey = (c, cd) => `${c}|${cd.wallet}|${cd.walletSig}`;
+  const hasWallet = (cd) => !!cd && isAddr(cd.wallet) && typeof cd.walletSig === 'string' && /^0x[0-9a-fA-F]{130,600}$/.test(cd.walletSig);
+  const walletOf = (c) => { const cd = NET.creators.get(c); return hasWallet(cd) && VERIFIED.get(vkey(c, cd)) === true ? cd.wallet : null; };
+  const holds = (c) => { const w = walletOf(c); const h = w && HOLD.get(w.toLowerCase()); return h && h.v ? h.v : 0n; };
+  let checking = false, again = false;
+  const checkWallets = async () => {
+    if (!WEB || !window.SLNET || !window.SLNET.verifyWallet) return;
+    if (checking) { again = true; return; }
+    checking = true; let any = false;
+    try {
+      for (const [c, cd] of [...NET.creators]) {
+        if (!hasWallet(cd) || VERIFIED.has(vkey(c, cd))) continue;
+        VERIFIED.set(vkey(c, cd), await window.SLNET.verifyWallet(c, cd.wallet, cd.walletSig) === true); any = true;
+      }
+      const need = [...new Set([...NET.creators.keys()].map(walletOf).filter(Boolean).map((a) => a.toLowerCase()))]
+        .filter((a) => { const h = HOLD.get(a); return !h || Date.now() - h.at > 5 * 60e3; });
+      if (need.length) { await readSpore(need); any = true; }
+    } catch (e) { console.warn('[sporelink net] spore', e); } finally { checking = false; }
+    if (again) { again = false; checkWallets(); } else if (any) changed();
+  };
+  onNet(checkWallets);
+  // the $SPORE holder badge next to a creator's handle, while their shown wallet holds SPORE
+  const badge = (c) => {
+    const v = holds(c); if (!v) return null;
+    const b = el('a', 'hbadge', '$SPORE holder'); b.href = `${BASESCAN}/token/${SPORE_CA}?a=${walletOf(c)}`; b.target = '_blank'; b.rel = 'noopener';
+    b.title = `This creator’s wallet holds ${fmtSpore(v)} SPORE on Base`; return b;
+  };
+  const byline = (a, cls = 'muted') => { const p = el('p', `${cls} byline`, `by @${a.handle}`); const b = badge(a.c); if (b) p.appendChild(b); return p; };
+
+  // ---------- tipping a creator in SPORE ----------
+  let tipUi = null;
+  const tipDialog = () => {
+    if (tipUi) return tipUi;
+    const d = el('dialog', 'dlg tip-dlg'); d.setAttribute('aria-labelledby', 'tip-title');
+    d.innerHTML = `<div class="dlg-in">
+      <div class="dlg-h"><h3 id="tip-title">Tip</h3><button class="ico" type="button" data-x aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p class="tip-lead" data-lead></p>
+      <dl class="kv tip-kv"><div><dt>To</dt><dd><code data-to></code> <a class="link" data-to-link target="_blank" rel="noopener">Basescan ↗</a></dd></div><div><dt>Token</dt><dd>SPORE on Base</dd></div><div><dt>Your SPORE</dt><dd data-mine>Connect your wallet to see it</dd></div></dl>
+      <form class="form tip-form" novalidate>
+        <label>Amount of SPORE<input name="amt" inputmode="decimal" autocomplete="off" placeholder="100" required></label>
+        <div class="tip-chips" data-chips><button type="button" class="tag" data-a="10">10</button><button type="button" class="tag" data-a="100">100</button><button type="button" class="tag" data-a="1000">1,000</button></div>
+        <p class="fine">Your wallet shows the transfer and asks you to approve it, and pays a small network fee in ETH on Base. A tip goes straight to the creator and cannot be undone.</p>
+        <div class="btns"><button class="btn btn-fill" type="submit" data-go>Send tip</button><button class="btn btn-ghost" type="button" data-x>Close</button></div>
+        <p class="lx-err" role="alert" data-err hidden></p>
+        <p class="tip-status" aria-live="polite" data-st></p>
+      </form></div>`;
+    document.body.appendChild(d);
+    const q = (s) => d.querySelector(s);
+    const form = q('form'), amt = form.elements.amt, go = q('[data-go]'), errEl = q('[data-err]'), st = q('[data-st]'), mine = q('[data-mine]');
+    const say = (m) => { errEl.textContent = m || ''; errEl.hidden = !m; };
+    let cur = null, busy = false;
+    d.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => d.close()));
+    q('[data-chips]').addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) { amt.value = b.dataset.a; say(''); } });
+    const showMine = async (me) => {
+      if (!me) { mine.textContent = 'Connect your wallet to see it'; return null; }
+      const [b] = await rpcBatch([balCall(me)]).catch(() => []); const v = big0(b);
+      mine.textContent = v == null ? 'not available' : `${fmtSpore(v)} SPORE`; return v;
+    };
+    const link = (href, text) => { const a = el('a', 'link', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (!cur || busy) return;
+      say(''); st.textContent = '';
+      const s = amt.value.trim().replace(/,/g, '');
+      if (!/^\d{1,12}(\.\d{1,18})?$/.test(s) || toWei(s) <= 0n) { say('Enter an amount of SPORE, like 100.'); amt.focus(); return; }
+      const W = window.SLW; if (!W || !W.sendSpore) { say('Tipping needs the wallet sign-in, which is not available on this page.'); return; }
+      busy = true; go.disabled = true;
+      try {
+        let me = W.address();
+        if (!me) { st.textContent = 'Connect your wallet…'; me = await W.connect(); }
+        if (me.toLowerCase() === cur.to.toLowerCase()) throw uerr('That is your own wallet: pick another creator to tip.');
+        st.textContent = 'Checking your balance on Base…';
+        const [sb, eb] = await rpcBatch([balCall(me), ['eth_getBalance', [me, 'latest']]]).catch(() => []);
+        const have = big0(sb), eth = big0(eb);
+        mine.textContent = have == null ? 'not available' : `${fmtSpore(have)} SPORE`;
+        if (have != null && have < toWei(s)) throw uerr(`Your wallet holds ${fmtSpore(have)} SPORE on Base: not enough for this tip.`);
+        if (eth === 0n) throw uerr('Your wallet has no ETH on Base for the network fee.');
+        st.textContent = 'Approve the tip in your wallet…';
+        const hash = await W.sendSpore(cur.to, s);
+        st.textContent = 'Sent. Waiting for Base to confirm… ';
+        if (/^0x[0-9a-fA-F]{64}$/.test(hash || '')) st.appendChild(link(`${BASESCAN}/tx/${hash}`, 'View on Basescan ↗'));
+        let rc = null;
+        for (let i = 0; i < 60 && !rc; i++) { await new Promise((r) => setTimeout(r, 1500)); const [x] = await rpcBatch([['eth_getTransactionReceipt', [hash]]]).catch(() => []); rc = x && x.result; }
+        st.textContent = rc ? (rc.status === '0x1' ? `Confirmed on Base: you tipped @${cur.handle} ${Number(s).toLocaleString('en-US', { maximumFractionDigits: 6 })} SPORE. ` : 'The transfer failed on Base, so nothing was sent. ') : 'Not confirmed yet. It usually takes a few seconds: check it on Basescan. ';
+        st.appendChild(link(`${BASESCAN}/tx/${hash}`, 'View on Basescan ↗'));
+        if (rc && rc.status === '0x1') { toast(`Tip sent to @${cur.handle}`); amt.value = ''; HOLD.delete(cur.to.toLowerCase()); showMine(me); checkWallets(); }
+      } catch (e2) {
+        st.textContent = '';
+        if (!(e2 && e2.cancel)) say(e2 && e2.user ? e2.message : 'The tip did not go through. Nothing was sent; please try again.');
+        else say(e2.message || 'Cancelled. Nothing was sent.');
+      } finally { busy = false; go.disabled = false; }
+    });
+    tipUi = {
+      open(c) {
+        const to = walletOf(c); if (!to) { toast('This creator has not turned on SPORE tips.'); return; }
+        cur = { c, to, handle: handleOf(c) };
+        q('#tip-title').textContent = `Tip @${cur.handle}`;
+        q('[data-lead]').textContent = `Send SPORE from your wallet straight to @${cur.handle}’s wallet on Base. Sporelink never holds it and takes nothing.`;
+        q('[data-to]').textContent = shortA(to); q('[data-to]').title = to; q('[data-to-link]').href = `${BASESCAN}/address/${to}`;
+        say(''); st.textContent = ''; amt.value = '';
+        showMine(window.SLW && window.SLW.address());
+        if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+        setTimeout(() => amt.focus(), 50);
+      },
+    };
+    return tipUi;
+  };
+  const tipBtn = (c, cls = 'btn btn-ghost btn-sm') => {
+    if (!WEB || !walletOf(c)) return null;
+    const b = el('button', cls, 'Tip'); b.type = 'button'; b.title = `Tip @${handleOf(c)} in SPORE`;
+    b.addEventListener('click', () => tipDialog().open(c)); return b;
+  };
+  window.SL.tip = (c) => tipDialog().open(c);
+
   // ---------- recording a run (for the creator's points) ----------
   const recordRun = async (c, aid) => {
     const [db, me, w] = await Promise.all([use('db'), uid(), canWrite()]);
@@ -185,7 +329,9 @@
       $('[data-run-face]', dlg).src = face(a.avatar);
       $('[data-run-name]', dlg).textContent = clean(a.name, 32);
       $('[data-run-name2]', dlg).textContent = clean(a.name, 32);
-      $('[data-run-by]', dlg).textContent = `by @${a.handle}`;
+      const by = $('[data-run-by]', dlg); by.textContent = `by @${a.handle}`;
+      const bd = badge(a.c); if (bd) by.appendChild(bd);
+      const tb = tipBtn(a.c, 'link run-tip'); if (tb) { tb.textContent = 'Tip in SPORE'; by.appendChild(tb); }
       $('[data-run-job]', dlg).textContent = clean(a.job, 600);
       $('[data-run-cfg]', dlg).textContent = `${SL.brain ? SL.brain(TIERS[a.tier] ? a.tier : 'default', TIERS) : `Claude · ${TIERS[a.tier] || 'Balanced'}`} · ${STYLES[a.style] || 'Short brief'} · ${TONES[a.tone] || 'Plain'}`;
       outbox.hidden = true; out.textContent = ''; meta.textContent = ''; ta.value = '';
@@ -234,7 +380,7 @@
     const card = el('article', 'acard');
     const top = el('div', 'acard-top');
     const img = el('img'); img.src = face(a.avatar); img.alt = ''; img.loading = 'lazy'; top.appendChild(img);
-    const t = el('div'); t.appendChild(el('h3', '', clean(a.name, 32))); t.appendChild(el('p', 'muted', `by @${a.handle}`)); top.appendChild(t);
+    const t = el('div'); t.appendChild(el('h3', '', clean(a.name, 32))); t.appendChild(byline(a)); top.appendChild(t);
     if (a.c === me) top.appendChild(el('span', 'tag', 'yours'));
     card.appendChild(top);
     card.appendChild(el('p', 'acard-job', clean(a.job, 220)));
@@ -242,7 +388,8 @@
     foot.appendChild(el('span', 'muted', `${TIERS[a.tier] || 'Balanced'} · ${runs} run${runs === 1 ? '' : 's'}`));
     const b = el('button', 'btn btn-ghost btn-sm', 'Run'); b.type = 'button';
     b.addEventListener('click', () => (window.SL.openRun ? window.SL.openRun(a) : (location.href = `${ROOT}network.html#run=${encodeURIComponent(`${a.c}|${a.aid}`)}`)));
-    foot.appendChild(b); card.appendChild(foot);
+    const acts = el('span', 'acard-acts'); const tb = a.c !== me ? tipBtn(a.c) : null; if (tb) acts.appendChild(tb); acts.appendChild(b);
+    foot.appendChild(acts); card.appendChild(foot);
     return card;
   };
 
@@ -295,7 +442,7 @@
         top.textContent = '';
         const list = [...byCreator].filter(([c]) => handleOf(c)).sort((x, y) => y[1] - x[1]).slice(0, 5);
         if (!list.length) top.appendChild(el('li', 'muted', 'No points yet: run someone’s agent.'));
-        list.forEach(([c, p]) => { const li = el('li'); li.appendChild(el('b', '', `@${handleOf(c)}`)); li.appendChild(el('span', 'muted', `${p} pt${p === 1 ? '' : 's'}`)); top.appendChild(li); });
+        list.forEach(([c, p]) => { const li = el('li'); const nm = el('b', '', `@${handleOf(c)}`); const bd = badge(c); if (bd) nm.appendChild(bd); li.appendChild(nm); li.appendChild(el('span', 'muted', `${p} pt${p === 1 ? '' : 's'}`)); top.appendChild(li); });
       }
     });
   });
@@ -311,7 +458,7 @@
       if (lc) {
         lc.textContent = '';
         if (!rows.length) lc.appendChild(el('li', 'muted', 'No creators yet. Publish an agent to appear here.'));
-        rows.slice(0, 25).forEach(([c, p]) => { const li = el('li', c === me ? 'me' : ''); li.appendChild(el('b', '', `@${handleOf(c)}`)); const g = NET.groves.get((NET.creators.get(c) || {}).grove); if (g) li.appendChild(el('span', 'muted', clean(g.name, 32))); li.appendChild(el('span', 'pts', `${p}`)); lc.appendChild(li); });
+        rows.slice(0, 25).forEach(([c, p]) => { const li = el('li', c === me ? 'me' : ''); const nm = el('b', '', `@${handleOf(c)}`); const bd = badge(c); if (bd) nm.appendChild(bd); li.appendChild(nm); const g = NET.groves.get((NET.creators.get(c) || {}).grove); if (g) li.appendChild(el('span', 'muted', clean(g.name, 32))); li.appendChild(el('span', 'pts', `${p}`)); lc.appendChild(li); });
       }
       if (lg) {
         lg.textContent = '';
@@ -428,6 +575,42 @@
       });
     };
     onNet(draw);
+    // SPORE tips and the holder badge (usesporelink.com): show a wallet on your profile by signing with it
+    const tipset = $('[data-tipset]', st);
+    if (tipset && WEB && window.SLW && window.SLNET.walletText) {
+      tipset.hidden = false;
+      const tState = $('[data-tip-state]', tipset), tBtn = $('[data-tip-toggle]', tipset), tErr = $('[data-tip-err]', tipset);
+      const tSay = (m) => { tErr.textContent = m || ''; tErr.hidden = !m; };
+      const drawTip = () => {
+        const cd = NET.creators.get(me) || null;
+        const on = hasWallet(cd), ok = on && walletOf(me), bad = on && VERIFIED.get(vkey(me, cd)) === false;
+        tBtn.textContent = on ? 'Turn off' : 'Turn on';
+        if (ok) { const v = holds(me); tState.textContent = `On. Tips go to ${shortA(cd.wallet)} on Base. ${v ? `It holds ${fmtSpore(v)} SPORE, so the $SPORE holder badge shows next to your handle.` : 'It holds no SPORE right now, so no holder badge shows.'}`; }
+        else if (bad) tState.textContent = 'The signature on your profile does not match its wallet, so tips are off. Turn it off, then on again.';
+        else if (on) tState.textContent = 'Checking your wallet…';
+        else tState.textContent = 'Off. Turn it on to show a wallet on your creator profile: people can tip you SPORE from your agents, and a $SPORE holder badge shows next to your handle while that wallet holds SPORE. Your wallet signs a free message (no transaction), and its address becomes public.';
+      };
+      onNet(drawTip);
+      tBtn.addEventListener('click', async () => {
+        tSay(''); tBtn.disabled = true;
+        try {
+          await mustWrite();
+          const m = await myCreator(); if (!m) throw uerr(NEEDS_CLAUDE);
+          if (hasWallet(m.data)) {
+            const data = { ...m.data, updated: Date.now() }; delete data.wallet; delete data.walletSig;
+            await m.ref.set(data); toast('SPORE tips are off');
+          } else {
+            if (!m.data || !HANDLE.test(clean(m.data.handle, 24))) throw uerr('Save a creator handle first.');
+            const addr = window.SLW.address() || await window.SLW.connect();
+            const sig = await window.SLW.sign(await window.SLNET.walletText(me, addr));
+            if (!(await window.SLNET.verifyWallet(me, addr, sig))) throw uerr('The wallet signature did not check out. Please try again.');
+            VERIFIED.set(`${me}|${addr}|${sig}`, true);
+            await m.ref.set({ ...m.data, wallet: addr, walletSig: sig, updated: Date.now() });
+            toast('SPORE tips are on');
+          }
+        } catch (e) { if (!(e && e.cancel)) tSay(pubErr(e)); } finally { tBtn.disabled = false; }
+      });
+    }
     onSubmit(async () => {
       say('');
       const btn = $('[type="submit"]', form); btn.disabled = true;

@@ -11,7 +11,7 @@
 // which keeps this file small enough to load on every page (for the online count).
 import { PostgrestClient } from '@supabase/postgrest-js';
 import { RealtimeClient } from '@supabase/realtime-js';
-import { getAddress } from 'viem';
+import { getAddress, recoverMessageAddress } from 'viem';
 import { createSiweMessage, generateSiweNonce } from 'viem/siwe';
 
 const PUBLIC = ['creators', 'runs', 'groves'];
@@ -300,5 +300,16 @@ export function start({ url, key, chainId }) {
     return !error && data === true;
   };
 
-  return { db, auth, room, isOwner };
+  // SPORE tips and the holder badge: a creator shows a wallet on their profile by signing this
+  // message with it. Every visitor checks the signature, so a profile can only show a wallet its
+  // owner controls, and a signature copied onto another profile does not match that profile's id.
+  const walletText = (uid, address) => `Sporelink creator wallet\n\nI use this wallet for SPORE tips and the SPORE holder badge on my Sporelink profile. This is a free message: it sends no transaction and costs nothing.\n\nProfile: ${uid}\nWallet: ${getAddress(address)}\nNetwork: Base (chain ID ${chainId})`;
+  const verifyWallet = async (uid, address, signature) => {
+    try {
+      const a = await recoverMessageAddress({ message: walletText(uid, address), signature });
+      return a.toLowerCase() === String(address).toLowerCase();
+    } catch (e) { return false; }
+  };
+
+  return { db, auth, room, isOwner, walletText, verifyWallet };
 }

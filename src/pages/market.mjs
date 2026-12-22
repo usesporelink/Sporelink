@@ -143,6 +143,10 @@ const statsPage = {
     ['Network', 'Base', `chain ID ${CH.id}`],
     ['Symbol', esc(SPORE.symbol), esc(SPORE.name)],
   ])}</div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="cardx"><h3>Tips</h3><p class="muted">Tip the creator of an agent you like in SPORE, wallet to wallet on Base. Sporelink never holds it and takes nothing. <a class="link" href="docs/faq.html">How tips work</a></p></div>
+    <div class="cardx"><h3>Holder badge</h3><p class="muted">Creators whose profile wallet holds SPORE get a $SPORE holder badge next to their handle, read live from Base. <a class="link" href="points.html">See the creators</a></p></div>
+  </div>
   <div class="chartbox" style="margin-top:16px"><h4>Contract</h4><dl class="kv">
       <div><dt>Token</dt><dd>${esc(SPORE.name)} (${esc(SPORE.symbol)})</dd></div>
       <div><dt>Address</dt><dd>${SPORE.address ? `<code class="addr">${SPORE.address}</code><button class="copy" data-copy="${SPORE.address}" aria-label="Copy the SPORE contract address">${I.copy}</button>` : 'Coming soon'}</dd></div>

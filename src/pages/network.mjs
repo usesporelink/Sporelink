@@ -93,6 +93,12 @@ ${offline}
         <p class="lx-err" role="alert" data-profile-err hidden></p>
       </form>
       <dl class="kv studio-stats"><div><dt>Spore Points</dt><dd data-my-points>0</dd></div><div><dt>Published agents</dt><dd data-my-count>0</dd></div><div><dt>Grove</dt><dd data-my-grove>None</dd></div></dl>
+      <div class="tipset" data-tipset hidden>
+        <h4>SPORE tips and holder badge</h4>
+        <p class="muted" data-tip-state>Loading…</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-tip-toggle>Turn on</button>
+        <p class="lx-err" role="alert" data-tip-err hidden></p>
+      </div>
     </div>
     <div class="studio-lists">
       <div class="cardx"><h3>Published</h3><ul class="slist2" data-my-published><li class="muted">Nothing published yet.</li></ul></div>
@@ -103,7 +109,7 @@ ${offline}
 
 ${sec(`${head('What gets published', 'Only the agent.', 'Never the work.')}
 <div class="grid2" style="margin-top:36px">
-<div class="cardx"><span class="ic">${I.check}</span><h3>Public</h3>${checks(['The agent’s name, job, face and settings (brain, style, tone, length)', 'Your handle and the line about you', 'How many people ran it, per day', 'Your Grove, if you join one'])}</div>
+<div class="cardx"><span class="ic">${I.check}</span><h3>Public</h3>${checks(['The agent’s name, job, face and settings (brain, style, tone, length)', 'Your handle and the line about you', 'How many people ran it, per day', 'Your Grove, if you join one', 'Your wallet address, only if you turn on SPORE tips'])}</div>
 <div class="cardx"><span class="ic">${I.lock}</span><h3>Private</h3>${checks(['Your own tasks and the agent’s answers to you', 'Other people’s tasks and answers: they stay with them', 'Your email (the site never asks for it here)', 'Agents you saved but did not publish'])}</div>
 </div>`)}
 

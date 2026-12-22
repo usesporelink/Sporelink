@@ -2,8 +2,9 @@
 // The Privy code (assets/js/wallet/, from src/wallet/app.jsx) loads only when someone presses
 // Connect wallet, or when they signed in on an earlier visit. Inside the Claude artifact and on
 // other hosts the button stays hidden. Balances are read from the Base public RPC.
-// Nothing here asks the wallet to send a transaction. window.SLW lets sbnet.js (the network) connect
-// the wallet and ask it to sign the free sign-in message.
+// The only transaction the site ever asks for is a SPORE tip, and only after the person presses Send
+// tip and approves it in their wallet. window.SLW lets sbnet.js (the network) connect the wallet and
+// ask it to sign the free sign-in message, and lets net.js send a tip.
 (() => {
   const HOSTS = ['usesporelink.com', 'www.usesporelink.com', 'localhost', '127.0.0.1'];
   if (!HOSTS.includes(location.hostname)) return;
@@ -212,6 +213,11 @@
     sign: (message) => whenReady().then((a) => {
       if (!a.sign) throw new Error('This wallet cannot sign here.');
       return a.sign(message);
+    }),
+    // send SPORE on Base from the connected wallet (a tip); the wallet asks the person to approve it
+    sendSpore: (to, amount) => whenReady().then((a) => {
+      if (!a.sendSpore) throw Object.assign(new Error('This wallet cannot send here.'), { user: true });
+      return a.sendSpore(to, amount);
     }),
   };
 

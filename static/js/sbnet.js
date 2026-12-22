@@ -41,6 +41,9 @@
       return s ? { id: async () => s.uid, can: async () => true, address: s.address, isOwner: () => n.isOwner() } : null;
     }).catch(() => null),
     room: () => roomP || (roomP = load().then((n) => n.room()).catch(() => { roomP = null; return null; })),
+    // SPORE tips: the message a creator's wallet signs to show it on their profile, and the check
+    walletText: (uid, address) => load().then((n) => n.walletText(uid, address)),
+    verifyWallet: (uid, address, sig) => load().then((n) => n.verifyWallet(uid, address, sig)).catch(() => false),
     // Sign in with the connected wallet (connecting it first if needed), then reload the page so
     // every part of it shows your own data. `after` is kept for the reloaded page (see resume()).
     async signIn(after) {
